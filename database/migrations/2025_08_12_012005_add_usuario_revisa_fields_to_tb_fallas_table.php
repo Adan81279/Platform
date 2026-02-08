@@ -9,7 +9,7 @@
  * las funciones de reporte y revisión técnica para mayor control
  * de calidad en el sistema de gestión de fallas vehiculares.
  * 
- * @author Daniela Pérez Peralta
+ * 
  * @version 2.0.0
  * @since Laravel 10.48.29
  */

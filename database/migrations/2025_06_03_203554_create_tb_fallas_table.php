@@ -8,7 +8,7 @@
  * de vehículos, descripción de fallas, control de materiales utilizados,
  * proceso de autorización y generación de reportes.
  * 
- * @author Gustavo Angel Cid Flores
+ * 
  * @version 2.0.0
  * @since Laravel 10.48.29
  */

@@ -7,7 +7,7 @@
  * de usuarios del sistema, incluyendo sus datos personales, 
  * credenciales de acceso y relaciones con otras entidades.
  * 
- * @author Gustavo Angel Cid Flores
+ * 
  * @version 2.0.0
  * @since Laravel 10.48.29
  */

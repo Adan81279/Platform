@@ -12,451 +12,429 @@
 
     <style>
         /* ───────── Reset & Base ───────── */
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-        html { font-size: 16px; }
-        body {
-            font-family: "Lato", Arial, sans-serif;
-            color: #634D3B;
-            height: 100vh;
-            background: #F9E5D5;
-            overflow: auto;
-        }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; }
+body {
+    font-family: "Lato", Arial, sans-serif;
+    color: #2c5f7d;
+    min-height: 100vh;
+    background: linear-gradient(to bottom, #e8f4f8 0%, #ffffff 50%, #e8f4f8 100%);
+    overflow: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
 
-        /* ───────── Animación de entrada ───────── */
-        .transition-circle {
-            position: fixed;
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, #634D3B 0%, #E38B5B 50%, #F4A978 100%);
-            border-radius: 50%;
-            z-index: 9998;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(35);
-            animation: shrinkIn 1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-        }
-        @keyframes shrinkIn { to { transform: translate(-50%, -50%) scale(0); } }
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        radial-gradient(circle at 20% 30%, rgba(173, 216, 230, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(135, 206, 250, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(176, 224, 230, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
 
-        /* ───────── Animated Blobs ───────── */
-        .blob-container { position: fixed; inset: 0; overflow: hidden; z-index: -1; }
-        .blob {
-            position: absolute;
-            width: 60vmin;
-            aspect-ratio: 1;
-            border-radius: 40% 60% 30% 70% / 50% 30% 70% 50%;
-            opacity: .4;
-            animation: blobMove infinite ease-in-out;
-        }
-        .blob:nth-child(1) { background: #E38B5B; top: -10%; left: -10%; animation-duration: 12s; }
-        .blob:nth-child(2) { background: #F6B88F; top: 60%; left: 5%; animation-duration: 10s; }
-        .blob:nth-child(3) { background: #C49A6C; top: 20%; left: 70%; animation-duration: 8s; }
-        .blob:nth-child(4) { background: #E38B5B; top: 40%; left: 85%; animation-duration: 15s; width: 40vmin; }
-        .blob:nth-child(5) { background: #F6B88F; top: 10%; left: 40%; animation-duration: 14s; width: 30vmin; }
+/* ───────── Animación de entrada SIMPLIFICADA ───────── */
+.transition-circle {
+    display: none;
+}
 
-        @keyframes blobMove {
-            0% { transform: scale(1) translate(0, 0) rotate(0deg); border-radius: 40% 60% 30% 70% / 50% 30% 70% 50%; }
-            33% { transform: scale(1.2) translate(20px, -30px) rotate(120deg); border-radius: 60% 40% 70% 30% / 30% 70% 50% 50%; }
-            66% { transform: scale(0.8) translate(-20px, 30px) rotate(240deg); border-radius: 30% 70% 50% 50% / 40% 60% 30% 70%; }
-            100% { transform: scale(1) translate(0, 0) rotate(360deg); border-radius: 40% 60% 30% 70% / 50% 30% 70% 50%; }
-        }
+/* ───────── BLOBS ELIMINADOS ───────── */
+.blob-container { display: none; }
+.blob { display: none; }
 
-        /* ───────── Glassmorphism Card ───────── */
-        .login-card {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 90%;
-            max-width: 420px;
-            padding: 2.5rem 2rem;
-            background: rgba(255, 255, 255, 0.25);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 12px;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
-            z-index: 1;
-            opacity: 0;
-            animation: fadeInUp 1s ease-out 0.5s forwards;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translate(-50%, -40%) scale(0.9); }
-            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-        }
+/* ───────── Glassmorphism Card ───────── */
+.login-card {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    padding: 2.5rem 2.5rem 2rem;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(135, 206, 250, 0.3);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(74, 144, 226, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+    z-index: 1;
+    margin: auto;
+}
 
-        .login-card .title {
-            text-align: center;
-            font-size: 1.75rem;
-            color: #E38B5B;
-            font-weight: bold;
-            margin-bottom: 1.5rem;
-        }
+.login-card .title {
+    text-align: center;
+    font-size: 1.75rem;
+    color: #4a90e2;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 2px 4px rgba(74, 144, 226, 0.1);
+}
 
-        /* ───────── Burbujas de Error Mejoradas con X ───────── */
-        .error-bubble {
-            position: relative;
-            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
-            color: white;
-            padding: 12px 40px 12px 16px;
-            border-radius: 18px;
-            font-size: 0.85rem;
-            margin: 8px 0 16px;
-            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            display: none;
-            animation: bubbleSlideIn 0.3s ease-out;
-            max-width: 100%;
-        }
+/* ───────── Burbujas de Error Mejoradas con X ───────── */
+.error-bubble {
+    position: relative;
+    background: linear-gradient(135deg, #5dade2 0%, #4a90e2 100%);
+    color: white;
+    padding: 12px 40px 12px 16px;
+    border-radius: 18px;
+    font-size: 0.85rem;
+    margin: 8px 0 16px;
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    display: none;
+    max-width: 100%;
+}
 
-        .error-bubble::before {
-            content: '';
-            position: absolute;
-            top: -8px;
-            left: 20px;
-            width: 0;
-            height: 0;
-            border-left: 8px solid transparent;
-            border-right: 8px solid transparent;
-            border-bottom: 8px solid #e74c3c;
-        }
+.error-bubble::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 20px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-bottom: 8px solid #5dade2;
+}
 
-        .error-bubble.show {
-            display: block;
-        }
+.error-bubble.show {
+    display: block;
+}
 
-        .error-bubble .close-btn {
-            position: absolute;
-            top: 50%;
-            right: 12px;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: white;
-            font-size: 16px;
-            cursor: pointer;
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            transition: background-color 0.2s;
-        }
+.error-bubble .close-btn {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
 
-        .error-bubble .close-btn:hover {
-            background-color: rgba(255, 255, 255, 0.2);
-        }
+.error-bubble .close-btn:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
 
-        .error-bubble.hidden {
-            display: none !important;
-        }
+.error-bubble.hidden {
+    display: none !important;
+}
 
-        @keyframes bubbleSlideIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px) scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
+/* ───────── Input Fields con botón de mostrar contraseña ───────── */
+.input-container {
+    position: relative;
+    margin-bottom: 1.2rem;
+}
 
-        /* ───────── Input Fields con botón de mostrar contraseña ───────── */
-        .input-container {
-            position: relative;
-            margin-bottom: 1rem;
-        }
+.input-field {
+    width: 100%;
+    padding: .85rem 1rem;
+    border: 2px solid rgba(135, 206, 250, 0.4);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    color: #2c5f7d;
+    font-size: 0.95rem;
+}
 
-        .input-field {
-            width: 100%;
-            padding: .75rem 1rem;
-            border: 1px solid #E0C4AA;
-            border-radius: 8px;
-            background: #fffaf6;
-            transition: all .3s;
-        }
+.input-field.has-icon {
+    padding-right: 45px;
+}
 
-        .input-field.has-icon {
-            padding-right: 45px;
-        }
+.input-field:focus { 
+    border-color: #4a90e2; 
+    outline: none; 
+    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+    background: white;
+}
+.input-field.is-invalid { 
+    border-color: #5dade2; 
+    background: rgba(93, 173, 226, 0.05); 
+}
 
-        .input-field:focus { 
-            border-color: #E38B5B; 
-            outline: none; 
-            box-shadow: 0 0 0 3px rgba(227, 139, 91, 0.1);
-        }
-        .input-field.is-invalid { border-color: #e74c3c; background: #fdf2f2; }
+.password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: #4a90e2;
+    cursor: pointer;
+    font-size: 1.1rem;
+    padding: 4px;
+    border-radius: 4px;
+    transition: background-color 0.2s, color 0.2s;
+}
 
-        .password-toggle {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: none;
-            border: none;
-            color: #634D3B;
-            cursor: pointer;
-            font-size: 1.1rem;
-            padding: 4px;
-            border-radius: 4px;
-            transition: all 0.2s;
-        }
+.password-toggle:hover {
+    background-color: rgba(74, 144, 226, 0.1);
+    color: #2c5f7d;
+}
 
-        .password-toggle:hover {
-            background-color: rgba(227, 139, 91, 0.1);
-            color: #E38B5B;
-        }
+/* ───────── Password Requirements (Estilo Burbuja) ───────── */
+.password-requirements {
+    background: linear-gradient(135deg, #e8f4f8 0%, #d4ebf2 100%);
+    color: #2c5f7d;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin: 8px 0 16px;
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.1);
+    border: 1px solid rgba(135, 206, 250, 0.3);
+}
 
-        /* ───────── Password Requirements (Estilo Burbuja) ───────── */
-        .password-requirements {
-            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
-            color: white;
-            padding: 12px 16px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-            margin: 8px 0 16px;
-            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+.requirement {
+    display: block;
+    color: #5dade2;
+    transition: color 0.2s;
+    margin: 2px 0;
+}
+.requirement.valid { color: #4a90e2; font-weight: 600; }
 
-        .requirement {
-            display: block;
-            color: #e74c3c;
-            transition: color 0.3s;
-            margin: 2px 0;
-        }
-        .requirement.valid { color: #27ae60; }
+/* ───────── User Type Indicator ───────── */
+.user-type-indicator {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
 
-        /* ───────── User Type Indicator ───────── */
-        .user-type-indicator {
-            position: absolute;
-            top: 10px;
-            right: 15px;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 0.7rem;
-            font-weight: bold;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
+.user-type-indicator.admin {
+    background: linear-gradient(135deg, #4a90e2, #5dade2);
+    color: white;
+}
 
-        .user-type-indicator.admin {
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
-            color: white;
-        }
+.user-type-indicator.user {
+    background: linear-gradient(135deg, #87ceeb, #add8e6);
+    color: #2c5f7d;
+}
 
-        .user-type-indicator.user {
-            background: linear-gradient(135deg, #3498db, #2980b9);
-            color: white;
-        }
+.user-type-indicator.show {
+    opacity: 1;
+}
 
-        .user-type-indicator.show {
-            opacity: 1;
-        }
+/* ───────── Botones SIMPLIFICADOS sin animaciones complejas ───────── */
+.btn-animated {
+    text-transform: uppercase;
+    font-weight: 700;
+    border: 0;
+    letter-spacing: 0.1em;
+    margin: 0.6rem auto;
+    padding: 0.85rem 2rem;
+    background: linear-gradient(135deg, #4a90e2 0%, #5dade2 100%);
+    outline: none;
+    font-size: 0.95rem;
+    color: white;
+    transition: background 0.2s, transform 0.1s;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 12px;
+    text-align: center;
+    text-decoration: none;
+}
 
-        /* ───────── Animated Buttons Centrados ───────── */
-        .btn-animated {
-            text-transform: uppercase;
-            font-weight: 700;
-            border: 0;
-            position: relative;
-            letter-spacing: 0.15em;
-            margin: 0.5rem auto;
-            padding: 1rem 2.5rem;
-            background: transparent;
-            outline: none;
-            font-size: 1rem;
-            color: #634D3B;
-            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.15s;
-            cursor: pointer;
-            display: block;
-            width: 100%;
-            max-width: 280px;
-            border-radius: 8px;
-            text-align: center;
-            text-decoration: none;
-        }
+.btn-animated.btn-primary {
+    background: linear-gradient(135deg, #4a90e2 0%, #5dade2 100%);
+}
 
-        .btn-animated::after, .btn-animated::before {
-            content: "";
-            position: absolute;
-            height: 40%;
-            width: 10%;
-            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            z-index: -10;
-            border-radius: 50%;
-        }
+.btn-animated.btn-primary:hover {
+    background: linear-gradient(135deg, #3a7bc8 0%, #4d9dd2 100%);
+}
 
-        .btn-animated.btn-primary::before {
-            background-color: #D1784C;
-            top: -0.75rem;
-            left: 0.5rem;
-            animation: topAnimation 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.25s infinite alternate;
-        }
-        .btn-animated.btn-primary::after {
-            background-color: #E38B5B;
-            top: 3rem;
-            left: calc(100% - 2rem);
-            animation: bottomAnimation 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.5s infinite alternate;
-        }
+.btn-animated.btn-secondary {
+    background: linear-gradient(135deg, #87ceeb 0%, #add8e6 100%);
+    color: #2c5f7d;
+}
 
-        .btn-animated.btn-secondary::before {
-            background-color: #A9866A;
-            top: -0.75rem;
-            left: 0.5rem;
-            animation: topAnimation 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.25s infinite alternate;
-        }
-        .btn-animated.btn-secondary::after {
-            background-color: #c49a6c;
-            top: 3rem;
-            left: calc(100% - 2rem);
-            animation: bottomAnimation 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.5s infinite alternate;
-        }
+.btn-animated.btn-secondary:hover {
+    background: linear-gradient(135deg, #7bbee0 0%, #9dd4e8 100%);
+}
 
-        .btn-animated:hover { color: white; }
-        .btn-animated:hover::before, .btn-animated:hover::after {
-            top: 0;
-            height: 100%;
-            width: 100%;
-            border-radius: 8px;
-            animation: none;
-        }
-        .btn-animated:hover::after { left: 0rem; }
-        .btn-animated:hover::before { top: 0rem; left: 0rem; }
+.btn-link {
+    display: block;
+    margin: 0.6rem auto;
+    text-align: center;
+    color: #2c5f7d;
+    font-size: .9rem;
+    text-decoration: none;
+    max-width: 100%;
+    padding: 8px 16px;
+    border-radius: 8px;
+    transition: color 0.2s, background-color 0.2s;
+}
+.btn-link:hover { 
+    color: #4a90e2; 
+    background-color: rgba(74, 144, 226, 0.08);
+    text-decoration: none;
+}
 
-        @keyframes topAnimation {
-            from { transform: translate(0rem, 0); }
-            to { transform: translate(0rem, 3.5rem); }
-        }
-        @keyframes bottomAnimation {
-            from { transform: translate(-80%, 0); }
-            to { transform: translate(0rem, 0); }
-        }
+/* ───────── Botón WhatsApp especial ───────── */
+.btn-whatsapp {
+    background: linear-gradient(135deg, #4a90e2 0%, #5dade2 100%);
+    color: white !important;
+    border-radius: 25px;
+    padding: 10px 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.25);
+    width: 100%;
+}
 
-        .btn-link {
-            display: block;
-            margin: 0.75rem auto;
-            text-align: center;
-            color: #634D3B;
-            font-size: .9rem;
-            text-decoration: none;
-            max-width: 280px;
-            padding: 8px 16px;
-            border-radius: 6px;
-            transition: all 0.3s ease;
-        }
-        .btn-link:hover { 
-            color: #E38B5B; 
-            background-color: rgba(227, 139, 91, 0.1);
-            text-decoration: none;
-        }
+.btn-whatsapp:hover {
+    color: white !important;
+    background: linear-gradient(135deg, #3a7bc8 0%, #4d9dd2 100%);
+    box-shadow: 0 6px 18px rgba(74, 144, 226, 0.35);
+}
 
-        /* ───────── Botón WhatsApp especial ───────── */
-        .btn-whatsapp {
-            background: linear-gradient(135deg,rgb(199, 120, 94) 0%,rgb(209, 83, 67) 100%);
-            color: white !important;
-            border-radius: 25px;
-            padding: 10px 20px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(255, 145, 97, 0.3);
-        }
+.btn-whatsapp i {
+    font-size: 1.1rem;
+}
 
-        .btn-whatsapp:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(37, 211, 102, 0.4);
-            color: white !important;
-        }
+/* ───────── Botón Google Drive especial ───────── */
+.btn-drive {
+    background: linear-gradient(135deg, #87ceeb 0%, #add8e6 100%);
+    color: #2c5f7d !important;
+    border-radius: 25px;
+    padding: 10px 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(135, 206, 235, 0.25);
+    margin: 0.6rem auto;
+    width: 100%;
+}
 
-        .btn-whatsapp i {
-            font-size: 1.1rem;
-        }
+.btn-drive:hover {
+    color: #2c5f7d !important;
+    background: linear-gradient(135deg, #7bbee0 0%, #9dd4e8 100%);
+    box-shadow: 0 6px 18px rgba(135, 206, 235, 0.35);
+}
 
-        /* ───────── Botón Google Drive especial ───────── */
-        .btn-drive {
-            background: linear-gradient(135deg, #4285f4 0%, #34a853 25%, #fbbc05 50%, #ea4335 100%);
-            color: white !important;
-            border-radius: 25px;
-            padding: 10px 20px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
-            margin: 0.5rem auto;
-        }
+.btn-drive i {
+    font-size: 1.1rem;
+}
 
-        .btn-drive:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 18px rgba(66, 133, 244, 0.4);
-            color: white !important;
-            background: linear-gradient(135deg, #3367d6 0%, #2d8a3e 25%, #f9ab00 50%, #d33b01 100%);
-        }
+/* ───────── Contenedor de botones centrado ───────── */
+.button-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 1rem;
+}
 
-        .btn-drive i {
-            font-size: 1.1rem;
-        }
+/* ───────── Modal Overrides ───────── */
+.modal .form-control {
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid rgba(135, 206, 250, 0.4);
+    border-radius: 8px;
+}
+.modal .form-control:focus { 
+    border-color: #4a90e2; 
+    box-shadow: 0 0 0 4px rgba(74, 144, 226, 0.1);
+    background: white;
+}
+.modal .form-control.is-invalid { 
+    border-color: #5dade2; 
+    background: rgba(93, 173, 226, 0.05); 
+}
+.modal-header { 
+    background: linear-gradient(135deg, #87ceeb 0%, #add8e6 100%); 
+    border-bottom: 2px solid #4a90e2; 
+}
+.modal-title { color: #2c5f7d; font-weight: bold; }
+.modal .btn-primary { 
+    background: linear-gradient(135deg, #4a90e2 0%, #5dade2 100%); 
+    border: none; 
+    border-radius: 8px; 
+}
+.modal .btn-primary:hover { 
+    background: linear-gradient(135deg, #3a7bc8 0%, #4d9dd2 100%); 
+}
+.modal .btn-secondary { 
+    background: linear-gradient(135deg, #87ceeb 0%, #add8e6 100%); 
+    border: none; 
+    border-radius: 8px; 
+    color: #2c5f7d;
+}
+.modal .btn-secondary:hover { 
+    background: linear-gradient(135deg, #7bbee0 0%, #9dd4e8 100%); 
+}
 
-        /* ───────── Contenedor de botones centrado ───────── */
-        .button-container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
+.modal-content {
+    border-radius: 20px;
+    border: 2px solid rgba(135, 206, 250, 0.3);
+    box-shadow: 0 8px 32px rgba(74, 144, 226, 0.2);
+}
 
-        /* ───────── Modal Overrides ───────── */
-        .modal .form-control {
-            background: #fffaf6;
-            border: 1px solid #E0C4AA;
-            border-radius: 6px;
-        }
-        .modal .form-control:focus { 
-            border-color: #E38B5B; 
-            box-shadow: 0 0 0 3px rgba(227, 139, 91, 0.1);
-        }
-        .modal .form-control.is-invalid { border-color: #e74c3c; background: #fdf2f2; }
-        .modal-header { background: #F6B88F; border-bottom: 2px solid #E38B5B; }
-        .modal-title { color: #634D3B; font-weight: bold; }
-        .modal .btn-primary { background: #E38B5B; border: none; border-radius: 6px; }
-        .modal .btn-primary:hover { background: #D1784C; }
-        .modal .btn-secondary { background: #c49a6c; border: none; border-radius: 6px; }
-        .modal .btn-secondary:hover { background: #A9866A; }
+/* ───────── Imagen centrada ───────── */
+.logo-footer {
+    display: block;
+    margin: 1.2rem auto 0;
+    max-width: 140px;
+    height: auto;
+    filter: brightness(0.8) sepia(0.3) hue-rotate(180deg) saturate(1.2);
+}
 
-        /* ───────── Imagen centrada ───────── */
-        .logo-footer {
-            display: block;
-            margin: 1.5rem auto 0;
-            max-width: 150px;
-            height: auto;
-        }
+/* ───────── Responsive ───────── */
+@media (max-width: 768px) {
+    .login-card { 
+        width: 95%; 
+        padding: 2rem 1.8rem 1.5rem;
+        max-width: 420px;
+    }
+    .login-card .title { font-size: 1.5rem; }
+    .input-field { padding: .75rem .9rem; }
+    .btn-animated { padding: .75rem 1.8rem; font-size: 0.9rem; }
+}
 
-        /* ───────── Responsive ───────── */
-        @media (max-width: 768px) {
-            .login-card { width: 95%; padding: 2rem 1.5rem; }
-            .login-card .title { font-size: 1.5rem; }
-            .input-field { padding: .65rem .85rem; }
-            .btn-animated { padding: .65rem 2rem; font-size: 0.9rem; max-width: 240px; }
-            .blob { width: 50vmin; }
-            .blob:nth-child(4) { width: 35vmin; }
-            .blob:nth-child(5) { width: 25vmin; }
-        }
+@media (max-width: 576px) {
+    html { font-size: 14px; }
+    body { padding: 15px; }
+    .login-card { 
+        padding: 1.8rem 1.3rem 1.2rem;
+        max-width: 100%;
+    }
+    .login-card .title { font-size: 1.3rem; margin-bottom: 1.2rem; }
+    .input-field { padding: .7rem .8rem; font-size: .9rem; }
+    .btn-animated { padding: .7rem 1.5rem; font-size: .85rem; }
+    .btn-whatsapp, .btn-drive { padding: 9px 18px; font-size: 0.85rem; }
+    .logo-footer { max-width: 120px; margin-top: 1rem; }
+}
 
-        @media (max-width: 576px) {
-            html { font-size: 14px; }
-            .login-card { padding: 1.5rem 1rem; }
-            .login-card .title { font-size: 1.25rem; }
-            .input-field { padding: .5rem .75rem; font-size: .9rem; }
-            .btn-animated { padding: .5rem 1.5rem; font-size: .9rem; max-width: 200px; }
-            .blob { width: 40vmin; }
-            .blob:nth-child(4) { width: 30vmin; }
-            .blob:nth-child(5) { width: 20vmin; }
-        }
+@media (min-height: 900px) {
+    .login-card {
+        max-width: 500px;
+    }
+}
     </style>
 </head>
 

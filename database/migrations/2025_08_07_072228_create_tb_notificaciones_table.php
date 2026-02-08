@@ -9,7 +9,7 @@
  * aprobación administrativa, incluyendo control de materiales,
  * trazabilidad de usuarios y optimización de consultas.
  * 
- * @author Daniela Pérez Peralta
+ * 
  * @version 2.0.0
  * @since Laravel 10.48.29
  */

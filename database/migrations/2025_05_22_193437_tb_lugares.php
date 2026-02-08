@@ -8,7 +8,7 @@
  * referencia para otras entidades que requieren asociación con 
  * ubicaciones específicas como usuarios y materiales.
  * 
- * @author Gustavo Angel Cid Flores
+ * 
  * @version 2.0.0
  * @since Laravel 10.48.29
  */
@@ -33,7 +33,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('tb_lugares', function (Blueprint $table) {
-            // Campo clave primaria con auto-incremento
+            // Campo clave primaria con auto-incremento ---indice Marie School
             $table->bigIncrements('id_lugar');
             
             // Nombre descriptivo del lugar o ubicación

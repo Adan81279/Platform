@@ -9,7 +9,7 @@
  * para el control de flotilla, estados de vehículos y asignación de
  * conductores, optimizando la gestión integral del parque vehicular.
  * 
- * @author Daniela Pérez Peralta
+ * 
  * @version 2.0.0
  * @since Laravel 10.48.29
  */

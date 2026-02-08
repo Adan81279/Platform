@@ -13,7 +13,6 @@
     - Optimizado para dispositivos móviles y desktop
     
     @version 2.0.0
-    @author Daniela Peralta Perez
 -->
 <html lang="es">
 
@@ -29,410 +28,345 @@
 
     <style>
         /* =====================================
-           RESET CSS Y CONFIGURACIÓN BASE
-        ===================================== */
-        
-        /* Reset universal para eliminar márgenes y padding por defecto */
-        *,
-        *::before,
-        *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+   RESET & BASE
+===================================== */
+*, *::before, *::after { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
 
-        /* Configuración base del documento */
-        html,
-        body {
-            height: 100%;
-            font-family: Arial, sans-serif;
-            color: #634D3B;                /* Color principal del texto */
-            background: #F9E5D5;           /* Color de fondo base */
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;            /* Evita scroll horizontal */
-        }
+html { 
+    font-size: 16px; 
+}
 
-        /* =====================================
-           SISTEMA DE TRANSICIONES CIRCULARES
-        ===================================== */
-        
-        /* Círculo que se expande durante la transición de página */
-        .transition-circle {
-            position: fixed;
-            width: 100px;
-            height: 100px;
-            background: linear-gradient(135deg, #634D3B 0%, #E38B5B 50%, #F4A978 100%);
-            border-radius: 50%;
-            z-index: 9998;                 /* Aparece sobre todo el contenido */
-            transform: scale(0);           /* Comienza invisible */
-            transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
+body {
+    font-family: "Lato", Arial, sans-serif;
+    color: #2c5f7d;
+    min-height: 100vh;
+    background: linear-gradient(to bottom, #e8f4f8 0%, #ffffff 50%, #e8f4f8 100%);
+    overflow: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
 
-        /* Estado de expansión del círculo de transición */
-        .transition-circle.expanding {
-            transform: scale(30);          /* Crece 30 veces su tamaño original */
-        }
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+        radial-gradient(circle at 20% 30%, rgba(173, 216, 230, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(135, 206, 250, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(176, 224, 230, 0.15) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
 
-        /* =====================================
-           SISTEMA DE BURBUJAS ANIMADAS
-        ===================================== */
-        
-        /* Contenedor principal de las burbujas de fondo */
-        .blob-container {
-            position: fixed;
-            inset: 0;                      /* Ocupa toda la pantalla */
-            overflow: hidden;
-            z-index: -1;                   /* Se mantiene detrás del contenido */
-        }
+/* =====================================
+   TRANSICIÓN CIRCULAR (SIMPLIFICADA)
+===================================== */
+.transition-circle {
+    position: fixed;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, #4a90e2 0%, #5dade2 100%);
+    border-radius: 50%;
+    z-index: 9998;
+    transform: scale(0);
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
 
-        /* Configuración base para cada burbuja */
-        .blob {
-            position: absolute;
-            width: 60vmin;                 /* Tamaño relativo al viewport */
-            aspect-ratio: 1;               /* Mantiene forma cuadrada */
-            border-radius: 40% 60% 30% 70% / 50% 30% 70% 50%;  /* Forma orgánica */
-            opacity: .4;                   /* Transparencia para efecto sutil */
-            animation: blobMove infinite ease-in-out;
-        }
+.transition-circle.expanding {
+    transform: scale(30);
+}
 
-        /* Personalización individual de cada burbuja */
-        
-        /* Primera burbuja - Superior izquierda */
-        .blob:nth-child(1) {
-            background: #E38B5B;
-            top: -10%;
-            left: -10%;
-            animation-duration: 12s;
-        }
+/* =====================================
+   HEADER
+===================================== */
+header {
+    background: linear-gradient(135deg, #87ceeb 0%, #add8e6 100%);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border-bottom: 3px solid #4a90e2;
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.15);
+    position: relative;
+    z-index: 1;
+}
 
-        /* Segunda burbuja - Inferior izquierda */
-        .blob:nth-child(2) {
-            background: #F6B88F;
-            top: 60%;
-            left: 5%;
-            animation-duration: 10s;
-        }
+header h1 {
+    font-size: 2.3rem;
+    font-weight: bold;
+    color: #2c5f7d;
+    text-shadow: 0 2px 4px rgba(74, 144, 226, 0.1);
+    margin-bottom: 0.5rem;
+}
 
-        /* Tercera burbuja - Superior derecha */
-        .blob:nth-child(3) {
-            background: #C49A6C;
-            top: 20%;
-            left: 70%;
-            animation-duration: 8s;
-        }
+header p {
+    color: #2c5f7d;
+    font-size: 1rem;
+    opacity: 0.9;
+}
 
-        /* Cuarta burbuja - Centro derecha (más pequeña) */
-        .blob:nth-child(4) {
-            background: #E38B5B;
-            top: 40%;
-            left: 85%;
-            animation-duration: 15s;
-            width: 40vmin;
-        }
+/* =====================================
+   MAIN CONTENT
+===================================== */
+main {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem 1rem;
+    position: relative;
+    z-index: 1;
+}
 
-        /* Quinta burbuja - Centro superior (más pequeña) */
-        .blob:nth-child(5) {
-            background: #F6B88F;
-            top: 10%;
-            left: 40%;
-            animation-duration: 14s;
-            width: 30vmin;
-        }
+/* =====================================
+   WELCOME CARD (GLASSMORPHISM)
+===================================== */
+.welcome-card {
+    position: relative;
+    width: 100%;
+    max-width: 600px;
+    padding: 2.5rem 2rem;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(20px);
+    border: 2px solid rgba(135, 206, 250, 0.3);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(74, 144, 226, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+    text-align: center;
+}
 
-        /* =====================================
-           ANIMACIONES KEYFRAMES
-        ===================================== */
-        
-        /* Animación principal de movimiento de burbujas */
-        @keyframes blobMove {
-            0% {
-                transform: scale(1) translate(0, 0) rotate(0deg);
-                border-radius: 40% 60% 30% 70% / 50% 30% 70% 50%;
-            }
+.welcome-card h2 {
+    font-size: 2rem;
+    color: #4a90e2;
+    font-weight: bold;
+    margin-bottom: 1.5rem;
+    text-shadow: 0 2px 4px rgba(74, 144, 226, 0.1);
+}
 
-            33% {
-                transform: scale(1.2) translate(20px, -30px) rotate(120deg);
-                border-radius: 60% 40% 70% 30% / 30% 70% 50% 50%;
-            }
+.welcome-card p {
+    font-size: 1.1rem;
+    color: #2c5f7d;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    opacity: 0.9;
+}
 
-            66% {
-                transform: scale(0.8) translate(-20px, 30px) rotate(240deg);
-                border-radius: 30% 70% 50% 50% / 40% 60% 30% 70%;
-            }
+.welcome-card img {
+    display: block;
+    margin: 1.5rem auto;
+    max-width: 350px;
+    height: auto;
+    filter: brightness(0.8) sepia(0.3) hue-rotate(180deg) saturate(1.2);
+}
 
-            100% {
-                transform: scale(1) translate(0, 0) rotate(360deg);
-                border-radius: 40% 60% 30% 70% / 50% 30% 70% 50%;
-            }
-        }
+/* =====================================
+   BOTONES CIRCULARES
+===================================== */
+.btn-list ul {
+    display: flex;
+    justify-content: center;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+}
 
-        /* Animación de aparición con desplazamiento hacia arriba */
-        @keyframes fadeInUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+.btn-list li {
+    margin: 0;
+}
 
-        /* Animación de rotación continua */
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
+.btn-list a {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    border: 3px solid rgba(135, 206, 250, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(74, 144, 226, 0.2);
+}
 
-        /* Animación de deslizamiento desde la derecha */
-        @keyframes slideInRight {
-            from {
-                opacity: 0;
-                transform: translateX(60px);
-            }
+.btn-list a:hover {
+    box-shadow: 0 6px 20px rgba(74, 144, 226, 0.4);
+    transform: translateY(-2px);
+}
 
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
+.btn-list a i {
+    font-size: 2em;
+    color: #4a90e2;
+    z-index: 2;
+    transition: all 0.3s ease;
+}
 
-        /* =====================================
-           ESTRUCTURA PRINCIPAL DE LA PÁGINA
-        ===================================== */
-        
-        /* Encabezado principal */
-        header {
-            background: #F4A978;          /* Color de fondo del header */
-            padding: 1rem;
-            text-align: center;
-            border-bottom: 3px solid #E38B5B;  /* Borde decorativo */
-            animation: slideInRight 0.8s ease-out;
-            position: relative;
-            z-index: 1;                   /* Aparece sobre las burbujas */
-        }
+.btn-list a .label {
+    position: absolute;
+    z-index: 2;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
 
-        /* Título principal en el header */
-        header h1 {
-            font-size: 2.3rem;
-            font-weight: bold;
-        }
+.btn-list a::after {
+    content: "";
+    position: absolute;
+    top: -100%;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #4a90e2 0%, #5dade2 100%);
+    border-radius: 50%;
+    transition: top 0.4s ease;
+    z-index: 1;
+}
 
-        /* Contenedor principal de contenido */
-        main {
-            flex: 1;                      /* Ocupa el espacio disponible */
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 1rem;
-            position: relative;
-            z-index: 1;                   /* Aparece sobre las burbujas */
-        }
+.btn-list a:hover::after {
+    top: 0;
+}
 
-        /* =====================================
-           TARJETA PRINCIPAL DE BIENVENIDA
-        ===================================== */
-        
-        /* Tarjeta con efecto glassmorphism */
-        .welcome-card {
-            animation: slideInRight 1s ease-out both;
-            background: rgba(255, 255, 255, 0.25);    /* Fondo semi-transparente */
-            backdrop-filter: blur(16px);              /* Efecto de desenfoque del fondo */
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 12px;
-            box-shadow: 0 8px 16px rgba(83, 84, 85, 0.46);  /* Sombra suave */
-            padding: 2.5rem 2rem;
-            max-width: 600px;
-            width: 100%;
-            text-align: center;
-        }
+.btn-list a:hover i {
+    color: transparent;
+}
 
-        /* Título secundario en la tarjeta */
-        .welcome-card h2 {
-            font-size: 2rem;
-            margin-bottom: 1rem;
-        }
+.btn-list a:hover .label {
+    opacity: 1;
+}
 
-        /* Párrafo descriptivo */
-        .welcome-card p {
-            font-size: 1.1rem;
-            margin-bottom: 1.5rem;
-            line-height: 1.4;             /* Mejora la legibilidad */
-            opacity: .9;                  /* Ligeramente transparente */
-        }
+/* =====================================
+   FOOTER
+===================================== */
+footer {
+    background: linear-gradient(135deg, #87ceeb 0%, #add8e6 100%);
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border-top: 3px solid #4a90e2;
+    box-shadow: 0 -4px 12px rgba(74, 144, 226, 0.15);
+    position: relative;
+    z-index: 1;
+}
 
-        /* =====================================
-           SISTEMA DE BOTONES INTERACTIVOS
-        ===================================== */
-        
-        /* Contenedor de la lista de botones */
-        .btn-list ul {
-            display: flex;
-            justify-content: center;
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
+footer p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #2c5f7d;
+}
 
-        /* Elemento individual de la lista */
-        .btn-list li {
-            margin: 0 15px;
-        }
+/* =====================================
+   RESPONSIVE - TABLETS
+===================================== */
+@media (max-width: 768px) {
+    header h1 {
+        font-size: 2rem;
+    }
 
-        /* Botón circular principal */
-        .btn-list a {
-            position: relative;
-            width: 100px;
-            height: 100px;
-            background: #fff;
-            border-radius: 50%;           /* Forma circular */
-            border: 3px solid #fff;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;             /* Oculta el desbordamiento del efecto */
-            cursor: pointer;
-            text-decoration: none;
-            transition: box-shadow .5s ease;
-            animation: slideInRight 1.2s ease-out;
-        }
+    header p {
+        font-size: 0.9rem;
+    }
 
-        /* Efecto de sombra al hacer hover */
-        .btn-list a:hover {
-            box-shadow: 0 0 20px #E38B5B;
-        }
+    .welcome-card {
+        padding: 2rem 1.5rem;
+        max-width: 500px;
+    }
 
-        /* Icono dentro del botón */
-        .btn-list a i {
-            font-size: 2em;
-            color: #E38B5B;
-            z-index: 2;                   /* Aparece sobre el efecto de fondo */
-            transition: color .3s;
-        }
+    .welcome-card h2 {
+        font-size: 1.75rem;
+    }
 
-        /* Etiqueta de texto del botón */
-        .btn-list a .label {
-            position: absolute;
-            z-index: 2;                   /* Aparece sobre el efecto de fondo */
-            color: #fff;
-            font-size: 1.1rem;
-            opacity: 0;                   /* Inicialmente invisible */
-            transition: opacity .3s ease;
-        }
+    .welcome-card p {
+        font-size: 1rem;
+    }
 
-        /* Efecto de fondo que se desliza hacia arriba */
-        .btn-list a::after {
-            content: "";
-            position: absolute;
-            top: -100%;                   /* Comienza fuera del botón */
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #634D3B;
-            border-radius: 50%;
-            transition: top .5s ease-in;
-            z-index: 1;                   /* Aparece detrás del contenido */
-        }
+    .welcome-card img {
+        max-width: 280px;
+    }
+}
 
-        /* Estados de hover para efectos interactivos */
-        .btn-list a:hover::after {
-            top: 0;                       /* El fondo se desliza hacia arriba */
-        }
+/* =====================================
+   RESPONSIVE - MÓVILES
+===================================== */
+@media (max-width: 500px) {
+    html {
+        font-size: 14px;
+    }
 
-        .btn-list a:hover i {
-            color: transparent;           /* Oculta el icono durante hover */
-        }
+    header {
+        padding: 1rem;
+    }
 
-        .btn-list a:hover .label {
-            opacity: 1;                   /* Muestra la etiqueta durante hover */
-        }
+    header h1 {
+        font-size: 1.5rem;
+    }
 
-        /* =====================================
-           PIE DE PÁGINA
-        ===================================== */
-        
-        /* Footer de la página */
-        footer {
-            background: #F4A978;          /* Mismo color que el header */
-            padding: 1rem;
-            text-align: center;
-            border-top: 3px solid #E38B5B;    /* Borde decorativo superior */
-            animation: slideInRight 0.8s ease-out;
-            position: relative;
-            z-index: 1;                   /* Aparece sobre las burbujas */
-        }
+    header p {
+        font-size: 0.85rem;
+    }
 
-        /* Texto del copyright */
-        footer p {
-            margin: 0;
-            font-size: .95rem;
-        }
+    main {
+        padding: 1rem;
+    }
 
-        /* =====================================
-           DISEÑO RESPONSIVO - TABLETS
-        ===================================== */
-        
-        @media (max-width: 768px) {
-            /* Ajuste de burbujas para tablets */
-            .blob {
-                width: 50vmin;
-            }
-            
-            .blob:nth-child(4) {
-                width: 35vmin;
-            }
-            
-            .blob:nth-child(5) {
-                width: 25vmin;
-            }
-        }
+    .welcome-card {
+        padding: 1.8rem 1.2rem;
+        max-width: 100%;
+    }
 
-        /* =====================================
-           DISEÑO RESPONSIVO - MÓVILES
-        ===================================== */
-        
-        @media (max-width: 500px) {
-            /* Botones más pequeños para móviles */
-            .btn-list a {
-                width: 80px;
-                height: 80px;
-            }
+    .welcome-card h2 {
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
 
-            /* Iconos más pequeños */
-            .btn-list i {
-                font-size: 1.6em;
-            }
+    .welcome-card p {
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+    }
 
-            /* Etiquetas más pequeñas */
-            .btn-list a .label {
-                font-size: 1rem;
-            }
+    .welcome-card img {
+        max-width: 220px;
+        margin: 1rem auto;
+    }
 
-            /* Tarjeta principal adaptada para móviles */
-            .welcome-card {
-                padding: 2rem 1rem;
-            }
+    .btn-list a {
+        width: 80px;
+        height: 80px;
+    }
 
-            /* Títulos más pequeños */
-            .welcome-card h2 {
-                font-size: 1.5rem;
-            }
+    .btn-list a i {
+        font-size: 1.6em;
+    }
 
-            /* Párrafos más pequeños */
-            .welcome-card p {
-                font-size: 1rem;
-            }
+    .btn-list a .label {
+        font-size: 1rem;
+    }
 
-            /* Burbujas adaptadas para móviles */
-            .blob {
-                width: 40vmin;
-            }
-            
-            .blob:nth-child(4) {
-                width: 30vmin;
-            }
-            
-            .blob:nth-child(5) {
-                width: 20vmin;
-            }
-        }
+    footer {
+        padding: 1rem;
+    }
+
+    footer p {
+        font-size: 0.85rem;
+    }
+}
+
+@media (min-height: 900px) {
+    .welcome-card {
+        max-width: 650px;
+        padding: 3rem 2.5rem;
+    }
+}
     </style>
 </head>
 

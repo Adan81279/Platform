@@ -8,7 +8,7 @@
  * completa del proceso desde el reporte inicial hasta la resolución.
  * Incluye relación con la tabla de usuarios y datos de contacto.
  * 
- * @author Gustavo Angel Cid Flores
+ *
  * @version 2.0.0
  * @since Laravel 10.48.29
  */

@@ -40,654 +40,758 @@
     <!-- Token CSRF para protección de formularios AJAX -->
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <style>
-        /**
-         * ====================================================================
-         * VARIABLES CSS PARA DISEÑO CONSISTENTE
-         * ====================================================================
-         */
-        :root {
-            --primary-orange: #F6B88F;
-            --secondary-orange: #E38B5B;
-            --dark-brown: #634D3B;
-            --light-cream: #FCE8D5;
-            --accent-blue: #88C0D0;
-            --accent-yellow: #E5A34D;
-            --accent-red: #D9534F;
-            --shadow-light: rgba(0, 0, 0, 0.1);
-            --shadow-medium: rgba(0, 0, 0, 0.15);
-            --shadow-heavy: rgba(0, 0, 0, 0.3);
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        /**
-         * ====================================================================
-         * ANIMACIONES GLOBALES PARA MEJORAR UX
-         * ====================================================================
-         */
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
-        }
-
-        @keyframes slideInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeInScale {
-            from { opacity: 0; transform: scale(0.95); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
-
-        @keyframes shimmer {
-            0% { left: -100%; }
-            100% { left: 100%; }
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /** Animación específica para notificaciones */
-        @keyframes bellRing {
-            0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(15deg); }
-            75% { transform: rotate(-15deg); }
-        }
-
-        /**
-         * ====================================================================
-         * ESTILOS BASE DEL CUERPO Y FONDO
-         * ====================================================================
-         */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--light-cream) 0%, #f8f1e8 100%);
-            color: var(--dark-brown);
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            position: relative;
-        }
-
-        /** Fondo decorativo con gradientes suaves */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-image:
-                radial-gradient(circle at 20% 50%, rgba(246, 184, 143, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, rgba(227, 139, 91, 0.1) 0%, transparent 50%),
-                radial-gradient(circle at 40% 80%, rgba(136, 192, 208, 0.05) 0%, transparent 50%);
-            pointer-events: none;
-            z-index: -1;
-        }
-
-        /**
-         * ====================================================================
-         * NAVBAR PRINCIPAL CON EFECTOS AVANZADOS
-         * ====================================================================
-         */
-        .navbar {
-            background: linear-gradient(135deg, var(--primary-orange) 0%, var(--secondary-orange) 100%);
-            box-shadow: 0 8px 32px var(--shadow-medium);
-            padding: 15px 25px;
-            border-bottom: none;
-            position: sticky;
-            top: 0;
-            z-index: 1020;
-            backdrop-filter: blur(10px);
-        }
-
-        /** Efecto de cristal en navbar */
-        .navbar::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-            pointer-events: none;
-        }
-
-        /** Logo con efectos hover */
-        .navbar .logo {
-            cursor: pointer;
-            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
-        }
-
-        .navbar .logo:hover {
-            transform: scale(1.08) rotate(2deg);
-            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3)) brightness(1.1);
-        }
-
-        /** Enlaces de navegación con efectos shimmer */
-        .navbar .nav-link {
-            color: white !important;
-            font-size: 1.1em;
-            font-weight: 600;
-            padding: 12px 20px !important;
-            margin: 0 5px;
-            border-radius: 12px;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .navbar .nav-link::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s;
-        }
-
-        .navbar .nav-link:hover {
-            background: rgba(255, 255, 255, 0.15);
-            transform: translateY(-2px) scale(1.05);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-        }
-
-        .navbar .nav-link:hover::before {
-            left: 100%;
-        }
-
-        /**
-         * ====================================================================
-         * SISTEMA DE NOTIFICACIONES EN TIEMPO REAL
-         * ====================================================================
-         */
-        .navbar-right-controls {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        /** Campana de notificaciones animada */
-        .notification-bell {
-            position: relative;
-            display: inline-block;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-
-        .notification-bell:hover {
-            transform: scale(1.1);
-        }
-
-        .notification-bell.has-notifications {
-            animation: bellRing 2s infinite;
-        }
-
-        .notification-bell .bell-icon {
-            font-size: 1.8rem;
-            color: white;
-            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
-        }
-
-        /** Badge de contador de notificaciones */
-        .notification-badge {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: linear-gradient(135deg, #ff4757, #ff3742);
-            color: white;
-            border-radius: 50%;
-            width: 25px;
-            height: 25px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.75rem;
-            font-weight: bold;
-            box-shadow: 0 2px 8px rgba(255, 71, 87, 0.4);
-            animation: pulse 2s infinite;
-        }
-
-        .notification-badge.hidden {
-            display: none;
-        }
-
-        /**
-         * ====================================================================
-         * PERFIL DE USUARIO CON DROPDOWN
-         * ====================================================================
-         */
-        .user-profile {
-            display: flex;
-            align-items: center;
-            position: relative;
-            cursor: pointer;
-            padding: 8px 15px;
-            border-radius: 15px;
-            transition: all 0.3s ease;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-        }
-
-        .user-profile:hover {
-            background: rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
-        }
-
-        .user-profile img {
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            margin-right: 12px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            transition: all 0.3s ease;
-            object-fit: cover;
-        }
-
-        .user-profile:hover img {
-            border-color: white;
-            transform: scale(1.1);
-        }
-
-        .user-name {
-            font-weight: 600;
-            color: white;
-            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
-        }
-
-        /** Menú desplegable del usuario */
-        .user-dropdown {
-            position: absolute;
-            top: 120%;
-            right: 0;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 60px var(--shadow-heavy);
-            padding: 15px 0;
-            min-width: 200px;
-            display: none;
-            z-index: 1000;
-            border: 1px solid rgba(227, 139, 91, 0.2);
-        }
-
-        .user-dropdown.show {
-            display: block;
-            animation: fadeInScale 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-        }
-
-        .user-dropdown a {
-            display: flex;
-            align-items: center;
-            padding: 12px 20px;
-            color: var(--dark-brown);
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.2s ease;
-        }
-
-        .user-dropdown a i {
-            margin-right: 10px;
-            font-size: 1.1rem;
-        }
-
-        .user-dropdown a:hover {
-            background: linear-gradient(135deg, var(--primary-orange), var(--secondary-orange));
-            color: white;
-            transform: translateX(5px);
-        }
-
-        {{-- ====================================================================
-             CONTENEDOR PRINCIPAL CON EFECTOS GLASSMORPHISM
-             ==================================================================== --}}
-        .container {
-            background: rgba(255, 255, 255, 0.95);
-            margin: 30px auto;
-            padding: 40px;
-            max-width: 1400px;
-            border-radius: 25px;
-            box-shadow: 0 20px 60px var(--shadow-light);
-            border: 1px solid rgba(246, 184, 143, 0.2);
-            backdrop-filter: blur(10px);
-            animation: slideInUp 0.6s ease-out;
-            position: relative;
-            overflow: hidden;
-        }
-
-        {{-- Efecto de fondo animado --}}
-        .container::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(246, 184, 143, 0.05) 0%, transparent 70%);
-            animation: float 6s ease-in-out infinite;
-            pointer-events: none;
-        }
-
-        {{-- Títulos principales con gradiente --}}
-        h2 {
-            font-size: 2.5em;
-            font-weight: 700;
-            background: linear-gradient(135deg, var(--secondary-orange), var(--primary-orange));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 2rem;
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-
-        h2::after {
-            content: '';
-            position: absolute;
-            bottom: -10px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 80px;
-            height: 4px;
-            background: linear-gradient(135deg, var(--secondary-orange), var(--primary-orange));
-            border-radius: 2px;
-        }
-
-        {{-- ====================================================================
-             SISTEMA DE NOTIFICACIONES MODAL
-             ==================================================================== --}}
-        .notification-modal {
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(10px);
-        }
-
-        .notification-modal .modal-content {
-            border-radius: 20px;
-            border: none;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            background: linear-gradient(135deg, #fff 0%, #FCE8D5 100%);
-        }
-
-        {{-- Items individuales de notificación --}}
-        .notification-item {
-            border: 1px solid rgba(227, 139, 91, 0.2);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 15px;
-            background: rgba(255, 255, 255, 0.8);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .notification-item::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 5px;
-            height: 100%;
-            background: linear-gradient(135deg, var(--primary-orange), var(--secondary-orange));
-        }
-
-        .notification-item:hover {
-            background: rgba(246, 184, 143, 0.1);
-            transform: translateX(5px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .notification-item.selected {
-            background: linear-gradient(135deg, rgba(246, 184, 143, 0.2), rgba(227, 139, 91, 0.1));
-            border-color: var(--secondary-orange);
-        }
-
-        {{-- Header y contenido de notificaciones --}}
-        .notification-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-
-        .notification-title {
-            font-weight: bold;
-            color: var(--dark-brown);
-            font-size: 1.1rem;
-        }
-
-        .notification-time {
-            font-size: 0.85rem;
-            color: #666;
-            font-style: italic;
-        }
-
-        .notification-details {
-            color: #555;
-            font-size: 0.95rem;
-            line-height: 1.4;
-        }
-
-        {{-- Acciones de notificaciones --}}
-        .notification-actions {
-            margin-top: 15px;
-            display: flex;
-            gap: 10px;
-        }
-
-        {{-- Botones de acción con efectos hover --}}
-        .btn-approve {
-            background: linear-gradient(135deg, #28a745, #20c997);
-            border: none;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-
-        .btn-approve:hover {
-            background: linear-gradient(135deg, #20c997, #17a2b8);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
-        }
-
-        .btn-reject {
-            background: linear-gradient(135deg, #dc3545, #c82333);
-            border: none;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-
-        .btn-reject:hover {
-            background: linear-gradient(135deg, #c82333, #bd2130);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
-        }
-
-        .btn-view {
-            background: linear-gradient(135deg, #007bff, #0056b3);
-            border: none;
-            color: white;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: all 0.3s ease;
-        }
-
-        .btn-view:hover {
-            background: linear-gradient(135deg, #0056b3, #004085);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 123, 255, 0.3);
-        }
-
-        {{-- ====================================================================
-             ESTADOS DE CARGA Y VALIDACIÓN
-             ==================================================================== --}}
-        .btn.loading {
-            position: relative;
-            pointer-events: none;
-        }
-
-        .btn.loading::before {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 16px;
-            height: 16px;
-            margin: -8px 0 0 -8px;
-            border: 2px solid transparent;
-            border-top-color: currentColor;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-        }
-
-        .btn.loading span {
-            opacity: 0;
-        }
-
-        {{-- Estados de validación de contraseña --}}
-        .password-validation-success {
-            border-color: #28a745;
-            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
-        }
-
-        .password-validation-error {
-            border-color: #dc3545;
-            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
-        }
-
-        {{-- ====================================================================
-             INFORMACIÓN DE AUTORIZACIÓN DE USUARIO
-             ==================================================================== --}}
-        #datosUsuarioAutoriza {
-            transition: all 0.4s ease;
-            transform-origin: top;
-        }
-
-        #datosUsuarioAutoriza .alert-success {
-            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1), rgba(32, 201, 151, 0.1));
-            border: 1px solid rgba(40, 167, 69, 0.3);
-            border-radius: 10px;
-        }
-
-        {{-- Animación para mensajes de éxito --}}
-        .success-message {
-            animation: successPulse 0.6s ease-in-out;
-        }
-
-        @keyframes successPulse {
-            0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
-            50% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
-            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
-        }
-
-        {{-- Estado sin notificaciones --}}
-        .no-notifications {
-            text-align: center;
-            padding: 40px 20px;
-            color: #666;
-        }
-
-        .no-notifications i {
-            font-size: 3rem;
-            margin-bottom: 15px;
-            opacity: 0.5;
-        }
-
-        {{-- ====================================================================
-             RESPONSIVE DESIGN PARA DISPOSITIVOS MÓVILES
-             ==================================================================== --}}
-        @media (max-width: 768px) {
-            .navbar-right-controls {
-                gap: 10px;
-            }
-
-            .notification-bell .bell-icon {
-                font-size: 1.5rem;
-            }
-
-            .notification-badge {
-                width: 20px;
-                height: 20px;
-                font-size: 0.65rem;
-            }
-
-            .notification-item {
-                padding: 15px;
-            }
-
-            .notification-actions {
-                flex-direction: column;
-            }
-
-            .notification-actions .btn {
-                width: 100%;
-                margin-bottom: 5px;
-            }
-
-            .action-buttons {
-                flex-direction: column;
-                gap: 3px;
-            }
-
-            .action-buttons .btn {
-                width: 100%;
-                height: 35px;
-            }
-        }
-
-        {{-- ====================================================================
-             ESTILOS PARA CAMPOS DE FORMULARIO
-             ==================================================================== --}}
-        .campo-correo-disabled {
-            background-color: #f8f9fa;
-            cursor: not-allowed;
-            opacity: 0.6;
-        }
-
-        .campo-correo-enabled {
-            background-color: white;
-            transition: all 0.3s ease;
-            animation: fieldHighlight 0.5s ease-in-out;
-        }
-
-        @keyframes fieldHighlight {
-            0% { background-color: #ffffcc; }
-            100% { background-color: white; }
-        }
-
-        {{-- Indicador de filtro activo --}}
-        .filter-indicator {
-            background: linear-gradient(135deg, #28a745, #20c997);
-            color: white;
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            box-shadow: 0 3px 10px rgba(40, 167, 69, 0.3);
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-    </style>
+        <style>
+/* Variables CSS optimizadas */
+:root {
+    --primary-blue: #4a90e2;
+    --secondary-blue: #5dade2;
+    --light-blue: #87ceeb;
+    --dark-blue: #2c5f7d;
+    --bg-gradient: linear-gradient(to bottom, #e8f4f8 0%, #ffffff 50%, #e8f4f8 100%);
+    --card-bg: rgba(255, 255, 255, 0.85);
+    --border-color: rgba(135, 206, 250, 0.3);
+    --shadow-light: 0 8px 32px rgba(74, 144, 226, 0.15);
+}
+
+/* Reset mínimo */
+*, *::before, *::after { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+}
+
+/* Estilos base optimizados */
+body {
+    font-family: "Lato", "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--dark-blue);
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    line-height: 1.4;
+    padding: 20px 0;
+}
+
+/* Fondo decorativo simplificado */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(173, 216, 230, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(135, 206, 250, 0.1) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Navbar optimizada */
+.navbar {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--border-color);
+    box-shadow: var(--shadow-light);
+    padding: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    margin: 0 auto 30px;
+    max-width: 1400px;
+    border-radius: 0 0 15px 15px;
+}
+
+.navbar .logo {
+    cursor: pointer;
+    transition: transform 0.2s ease;
+    height: 70px;
+    width: 100px;
+    object-fit: contain;
+}
+
+.navbar .logo:hover {
+    transform: scale(1.05);
+}
+
+.navbar-brand {
+    color: var(--primary-blue);
+    font-weight: 700;
+    font-size: 1.5rem;
+}
+
+.nav-link {
+    color: var(--dark-blue) !important;
+    font-weight: 600;
+    padding: 12px 20px !important;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    background: rgba(135, 206, 250, 0.1);
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    color: white !important;
+    transform: translateY(-1px);
+}
+
+/* User profile optimizado */
+.user-profile {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    padding: 8px 15px;
+    border-radius: 15px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    transition: all 0.2s ease;
+}
+
+.user-profile:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-light);
+}
+
+.user-profile img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    margin-right: 12px;
+    border: 2px solid var(--primary-blue);
+    object-fit: cover;
+}
+
+.user-name {
+    font-weight: 600;
+    color: var(--dark-blue);
+}
+
+.user-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    box-shadow: var(--shadow-light);
+    padding: 10px 0;
+    min-width: 180px;
+    display: none;
+    border: 2px solid var(--border-color);
+}
+
+.user-dropdown.show {
+    display: block;
+}
+
+.user-dropdown a {
+    display: block;
+    padding: 10px 20px;
+    color: var(--dark-blue);
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.user-dropdown a:hover {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    color: white;
+}
+
+/* Notification system simplificado */
+.navbar-right-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.notification-bell {
+    position: relative;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.notification-bell:hover {
+    transform: scale(1.1);
+}
+
+.bell-icon {
+    font-size: 1.5rem;
+    color: var(--primary-blue);
+}
+
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: linear-gradient(135deg, #dc3545, #e25562);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.notification-badge.hidden {
+    display: none;
+}
+
+/* Contenedor principal */
+.container {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 2px solid var(--border-color);
+    border-radius: 20px;
+    box-shadow: var(--shadow-light);
+    padding: 2rem;
+    margin: 0 auto 30px;
+    max-width: 1400px;
+    width: 95%;
+}
+
+/* Títulos */
+h2 {
+    text-align: center;
+    font-size: 2rem;
+    color: var(--primary-blue);
+    font-weight: 700;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+h2::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+}
+
+/* Botones optimizados */
+.btn {
+    font-weight: 700;
+    border: 0;
+    padding: 12px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #3a7bc8, #4d9dd2);
+    transform: translateY(-2px);
+    color: white;
+}
+
+.btn-info {
+    background: linear-gradient(135deg, var(--secondary-blue), var(--light-blue));
+    color: white;
+}
+
+.btn-info:hover {
+    background: linear-gradient(135deg, #4d9dd2, #7bbee0);
+    transform: translateY(-2px);
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ffc107, #ffb347);
+    color: var(--dark-blue);
+}
+
+.btn-warning:hover {
+    background: linear-gradient(135deg, #e0a800, #ffa726);
+    transform: translateY(-2px);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc3545, #e25562);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #c82333, #d92538);
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.btn-success:hover {
+    background: linear-gradient(135deg, #218838, #1e9e8a);
+    transform: translateY(-2px);
+}
+
+.btn-outline-primary {
+    background: transparent;
+    border: 2px solid var(--primary-blue);
+    color: var(--primary-blue);
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    color: white;
+}
+
+.btn-outline-success {
+    background: transparent;
+    border: 2px solid #28a745;
+    color: #28a745;
+}
+
+.btn-outline-success:hover {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+}
+
+.btn-sm {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+}
+
+/* Alertas optimizadas */
+.alert {
+    border-radius: 15px;
+    border: none;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-left: 4px solid transparent;
+}
+
+.alert-warning {
+    background: rgba(255, 193, 7, 0.1);
+    color: #856404;
+    border-left-color: #ffc107;
+}
+
+.alert-info {
+    background: rgba(23, 162, 184, 0.1);
+    color: #0c5460;
+    border-left-color: #17a2b8;
+}
+
+.alert-success {
+    background: rgba(40, 167, 69, 0.1);
+    color: #155724;
+    border-left-color: #28a745;
+}
+
+.alert-danger {
+    background: rgba(220, 53, 69, 0.1);
+    color: #721c24;
+    border-left-color: #dc3545;
+}
+
+/* Tabla optimizada */
+.table-responsive {
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: var(--shadow-light);
+    background: var(--card-bg);
+    border: 2px solid var(--border-color);
+    margin-top: 20px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.table thead {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    color: white;
+}
+
+.table th {
+    padding: 15px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.table th i {
+    margin-right: 8px;
+}
+
+.table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid rgba(135, 206, 250, 0.2);
+    color: var(--dark-blue);
+}
+
+.table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: rgba(74, 144, 226, 0.05);
+}
+
+/* Badges */
+.badge {
+    padding: 5px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.badge.bg-info {
+    background: linear-gradient(135deg, var(--secondary-blue), var(--light-blue));
+    color: white;
+}
+
+.badge.bg-warning {
+    background: linear-gradient(135deg, #ffc107, #ffb347);
+    color: var(--dark-blue);
+}
+
+/* Grupos de botones */
+.d-flex.gap-2 {
+    gap: 10px;
+}
+
+.btn-group-sm .btn {
+    padding: 6px 12px;
+}
+
+.btn-group .btn {
+    border-radius: 8px;
+    margin: 0 2px;
+}
+
+/* Contenedores de botones de acción */
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.action-buttons .btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Búsqueda y filtros */
+.form-control {
+    border: 2px solid rgba(135, 206, 250, 0.4);
+    border-radius: 12px;
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--dark-blue);
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.form-control:focus {
+    border-color: var(--primary-blue);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+/* Indicador de filtro */
+.filter-indicator {
+    background: linear-gradient(135deg, var(--secondary-blue), var(--light-blue));
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Modales optimizados */
+.modal-content {
+    border-radius: 20px;
+    border: 2px solid var(--border-color);
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    box-shadow: var(--shadow-light);
+}
+
+.modal-header {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    color: white;
+    border-radius: 20px 20px 0 0;
+    padding: 20px;
+}
+
+.modal-header i {
+    margin-right: 8px;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 20px;
+    border-top: 2px solid var(--border-color);
+}
+
+.btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+}
+
+.btn-close:hover {
+    opacity: 1;
+}
+
+/* Formularios */
+.form-label {
+    font-weight: 600;
+    color: var(--dark-blue);
+    margin-bottom: 5px;
+    display: block;
+}
+
+.form-select {
+    border: 2px solid rgba(135, 206, 250, 0.4);
+    border-radius: 12px;
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--dark-blue);
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.form-select:focus {
+    border-color: var(--primary-blue);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Input groups */
+.input-group .form-control {
+    border-right: none;
+}
+
+.input-group .btn {
+    border-left: none;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid rgba(135, 206, 250, 0.4);
+}
+
+/* Campos específicos */
+.campo-correo-disabled {
+    background-color: rgba(135, 206, 250, 0.1);
+    cursor: not-allowed;
+}
+
+/* Notificación items simplificados */
+.notification-item {
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 10px;
+    background: var(--card-bg);
+    transition: all 0.2s ease;
+}
+
+.notification-item:hover {
+    background: rgba(135, 206, 250, 0.1);
+    transform: translateX(5px);
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.notification-title {
+    font-weight: 600;
+    color: var(--primary-blue);
+}
+
+.notification-time {
+    font-size: 0.85rem;
+    color: rgba(44, 95, 125, 0.6);
+}
+
+.notification-details {
+    color: var(--dark-blue);
+    font-size: 0.95rem;
+    line-height: 1.4;
+}
+
+.notification-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 5px;
+}
+
+.notification-actions .btn {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+/* Estado sin notificaciones */
+.no-notifications {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(44, 95, 125, 0.6);
+}
+
+.no-notifications i {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+/* Password validation */
+.password-validation-success {
+    border-color: #28a745 !important;
+}
+
+.password-validation-error {
+    border-color: #dc3545 !important;
+}
+
+/* Progress bar */
+.progress {
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(135, 206, 250, 0.2);
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+    transition: width 0.3s ease;
+}
+
+/* Iframe para PDF */
+iframe {
+    border: none;
+    border-radius: 12px;
+    background: white;
+}
+
+/* Estados de carga */
+.btn.loading {
+    position: relative;
+    pointer-events: none;
+}
+
+.btn.loading span {
+    opacity: 0;
+}
+
+/* Responsive optimizado */
+@media (max-width: 768px) {
+    .container {
+        padding: 1.5rem;
+        width: 98%;
+    }
+    
+    h2 {
+        font-size: 1.5rem;
+    }
+    
+    .navbar {
+        padding: 10px;
+    }
+    
+    .navbar-right-controls {
+        gap: 10px;
+    }
+    
+    .bell-icon {
+        font-size: 1.3rem;
+    }
+    
+    .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+    }
+    
+    .table th,
+    .table td {
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        gap: 5px;
+    }
+    
+    .action-buttons .btn {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .d-flex.justify-content-between {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .notification-actions {
+        flex-direction: column;
+    }
+    
+    .notification-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .container {
+        padding: 1rem;
+    }
+    
+    h2 {
+        font-size: 1.3rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .btn {
+        padding: 8px 16px;
+        font-size: 0.85rem;
+    }
+    
+    .modal-dialog {
+        margin: 10px;
+    }
+    
+    .modal-content {
+        border-radius: 15px;
+    }
+    
+    .user-profile img {
+        width: 35px;
+        height: 35px;
+    }
+    
+    .user-name {
+        display: none;
+    }
+}
+</style>
 </head>
 
 <body>
