@@ -25,6 +25,7 @@ use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\FallaController;
 use App\Http\Controllers\NotificacionController;
 use App\Http\Controllers\VehiculoController;
+use App\Http\Controllers\BackupController;
 use App\Models\Lugar;
 
 /**
@@ -71,6 +72,22 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
    Route::get('/dashboard', function () {
       return view('dashboard');
    })->name('dashboard');
+});
+
+// Grupo de rutas para backups (solo administradores)
+Route::middleware(['auth'])->group(function () {
+    // Rutas de backups
+   Route::prefix('admin/backups')->name('admin.backups.')->group(function () {
+      Route::get('/', [BackupController::class, 'index'])->name('index');
+      Route::post('/create', [BackupController::class, 'create'])->name('create');
+      Route::get('/download/{backup}', [BackupController::class, 'download'])->name('download');
+      Route::post('/restore/{backup}', [BackupController::class, 'restore'])->name('restore');
+      Route::delete('/{backup}', [BackupController::class, 'destroy'])->name('destroy');
+      Route::get('/{backup}', [BackupController::class, 'show'])->name('show');
+      Route::get('/stats', [BackupController::class, 'stats'])->name('stats');
+      Route::get('/last-runs', [BackupController::class, 'lastRuns'])->name('last-runs');
+      Route::post('/cleanup-expired', [BackupController::class, 'cleanupExpired'])->name('cleanup-expired');
+   });
 });
 
 /**

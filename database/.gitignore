@@ -1,1 +1,5 @@
 *.sqlite*
+
+echo "*.sql" > storage/app/backups/.gitignore
+echo "*.gz" >> storage/app/backups/.gitignore
+echo "*.zip" >> storage/app/backups/.gitignore

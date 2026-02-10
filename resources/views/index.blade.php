@@ -521,6 +521,11 @@ h2::after {
                             <i class="bi bi-truck me-2"></i>Vehículos
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('admin.backups.index') }}">
+                            <i class="bi bi-database me-2"></i>Backups
+                        </a>
+                    </li>
                 </ul>
 
                 <!-- Perfil de usuario -->
