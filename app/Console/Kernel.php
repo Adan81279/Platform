@@ -7,13 +7,22 @@ use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 class Kernel extends ConsoleKernel
 {
+    protected $commands = [
+        \App\Console\Commands\MonitorUSBCommand::class,
+    ];
+
     /**
      * Define the application's command schedule.
      */
     protected function schedule(Schedule $schedule): void
     {
         // $schedule->command('inspire')->hourly();
-        
+
+        // Verificar USBs cada minuto
+        $schedule->command('usb:monitor --daemon --interval=10')
+            ->everyMinute()
+            ->withoutOverlapping();
+
         // Backup completo - Domingo 02:00
         $schedule->command('backup:complete')
             ->weeklyOn(0, '02:00')

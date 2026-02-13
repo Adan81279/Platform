@@ -19,7 +19,11 @@ class Backup extends Model
         'expires_at',
         'status',
         'error_message',
-        'is_compressed'
+        'is_compressed',
+        'storage_device',       // 'local' o 'usb'
+        'usb_drive_letter',     // Ej: 'D:', 'E:', etc.
+        'usb_drive_name',       // Nombre del dispositivo USB
+        'usb_serial_number',    // Serial único del USB
     ];
 
     protected $casts = [
@@ -27,7 +31,8 @@ class Backup extends Model
         'backup_date' => 'datetime',
         'expires_at' => 'datetime',
         'is_compressed' => 'boolean',
-        'size_mb' => 'float'
+        'size_mb' => 'float',
+        'storage_device' => 'string',
     ];
 
     /**
@@ -58,10 +63,31 @@ class Backup extends Model
     }
 
     /**
+     * Scope para backups en USB
+     */
+    public function scopeOnUsb($query)
+    {
+        return $query->where('storage_device', 'usb');
+    }
+
+    /**
+     * Scope para backups locales
+     */
+    public function scopeOnLocal($query)
+    {
+        return $query->where('storage_device', 'local');
+    }
+
+    /**
      * Verificar si el backup existe físicamente
      */
     public function fileExists(): bool
     {
+        if ($this->storage_device === 'usb' && $this->usb_drive_letter) {
+            $usbPath = $this->usb_drive_letter . '\\backups\\' . $this->filename;
+            return file_exists($usbPath);
+        }
+        
         return Storage::disk('backups')->exists($this->filename);
     }
 
@@ -70,6 +96,12 @@ class Backup extends Model
      */
     public function getFullPath(): string
     {
+        if ($this->storage_device === 'usb' && $this->usb_drive_letter) {
+            // Para Windows: D:\backups\filename.sql.gz
+            return $this->usb_drive_letter . '\\backups\\' . $this->filename;
+        }
+        
+        // Por defecto, usar almacenamiento local
         return Storage::disk('backups')->path($this->filename);
     }
 
@@ -110,9 +142,14 @@ class Backup extends Model
      */
     public function deleteFile(): bool
     {
-        if ($this->fileExists()) {
-            return Storage::disk('backups')->delete($this->filename);
+        if ($this->storage_device === 'usb' && $this->usb_drive_letter) {
+            $usbPath = $this->usb_drive_letter . '\\backups\\' . $this->filename;
+            if (file_exists($usbPath)) {
+                return unlink($usbPath);
+            }
+            return false;
         }
-        return false;
+        
+        return Storage::disk('backups')->delete($this->filename);
     }
 }

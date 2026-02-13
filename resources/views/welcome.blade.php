@@ -20,7 +20,7 @@
     <!-- METADATOS BÁSICOS -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FontTrack - Bienvenido</title>
+    <title>Apex - Bienvenido</title>
     <link rel="icon" href="img/logo.png" type="image/png" />
     
     <!-- BIBLIOTECA DE ICONOS IONICOS -->
@@ -393,7 +393,7 @@ footer p {
     
     <!-- Encabezado con título y descripción del sistema -->
     <header>
-        <h1>FontTrack</h1>
+        <h1>Apex Auto Systems</h1>
         <p>Gestión de inventario inspirada en la frescura de Bonafont</p>
     </header>
 
@@ -407,7 +407,7 @@ footer p {
             <img src="img/by.png" alt="by" style="display: block; margin: 1rem auto; max-width: 350px;">
             
             <!-- Descripción del propósito del sistema -->
-            <p>FontTrack te ayuda a administrar tu stock de manera inteligente, eficiente y sencilla.</p>
+            <p>Apex te ayuda a administrar tu stock de manera inteligente, eficiente y sencilla.</p>
 
             <!-- Lista de botones de navegación -->
             <div class="btn-list">
@@ -427,7 +427,7 @@ footer p {
 
     <!-- Pie de página con información de copyright -->
     <footer>
-        <p>&copy; 2025 FontTrack | Todos los derechos reservados</p>
+        <p>&copy; 2026 Apex Auto System | Todos los derechos reservados</p>
     </footer>
 
     <!-- =====================================

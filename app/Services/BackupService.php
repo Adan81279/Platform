@@ -15,12 +15,14 @@ class BackupService
     private $connection;
     private $databaseName;
     private $backupPath;
+    private $usbManager;
     
     public function __construct()
     {
         $this->connection = DB::connection()->getPdo();
         $this->databaseName = DB::connection()->getDatabaseName();
         $this->backupPath = storage_path('app/backups');
+        $this->usbManager = new USBManager();
         
         // Asegurar que el directorio existe
         if (!is_dir($this->backupPath)) {
@@ -47,7 +49,6 @@ class BackupService
             ->first();
             
         if (!$lastComplete) {
-            // Si no hay backup completo, crear uno primero
             return $this->createCompleteBackup();
         }
         
@@ -68,11 +69,26 @@ class BackupService
     }
     
     /**
-     * Método principal para crear backups
+     * =========================================================================
+     * MÉTODO PRINCIPAL - VERSIÓN CON MYSQLDUMP (NO MATA MYSQL)
+     * =========================================================================
      */
-    private function createBackup(string $type, ?Carbon $sinceDate = null): array
+    private function createBackup(string $type, ?Carbon $sinceDate = null, ?string $usbDrive = null): array
     {
         try {
+            // Determinar dispositivo de almacenamiento
+            $storageDevice = $usbDrive ? 'usb' : 'local';
+            $usbDriveLetter = $usbDrive;
+            
+            // Obtener información del USB si aplica
+            $usbInfo = null;
+            if ($usbDrive) {
+                $usbInfo = $this->usbManager->getDriveInfo($usbDrive);
+                if (!$usbInfo['is_writable']) {
+                    throw new \Exception('El dispositivo USB no tiene permisos de escritura');
+                }
+            }
+            
             // Crear registro en la base de datos
             $backupRecord = Backup::create([
                 'filename' => '',
@@ -84,46 +100,143 @@ class BackupService
                 'tables_list' => [],
                 'backup_date' => now(),
                 'status' => 'pending',
-                'is_compressed' => true
+                'is_compressed' => true,
+                'storage_device' => $storageDevice,
+                'usb_drive_letter' => $usbDriveLetter,
+                'usb_drive_name' => $usbInfo['name'] ?? null,
+                'usb_serial_number' => $usbInfo['serial_number'] ?? null
             ]);
             
             // Generar nombre de archivo
             $timestamp = now()->format('Y-m-d_His');
             $filename = "backup_{$type}_{$timestamp}.sql";
             $backupRecord->filename = $filename;
-            $backupRecord->path = $this->backupPath . '/' . $filename;
             $backupRecord->save();
             
-            // Obtener todas las tablas
+            // =================================================================
+            // USAR MYSQLDUMP EN VEZ DE GENERAR SQL CON PHP
+            // =================================================================
+            $tempFilePath = $this->backupPath . '/' . $filename;
+            
+            // Obtener credenciales de la base de datos
+            $dbHost = env('DB_HOST', '127.0.0.1');
+            $dbPort = env('DB_PORT', '3306');
+            $dbName = env('DB_DATABASE');
+            $dbUser = env('DB_USERNAME');
+            $dbPass = env('DB_PASSWORD');
+            
+            // ESCAPAR CONTRASEÑA para Windows (problemas con caracteres especiales)
+            $dbPass = str_replace('"', '\"', $dbPass);
+            
+            // Construir comando mysqldump OPTIMIZADO
+            $command = sprintf(
+                '"C:\\xampp\\mysql\\bin\\mysqldump.exe" ' .
+                '--host=%s ' .
+                '--port=%s ' .
+                '--user=%s ' .
+                '--password="%s" ' .
+                '--single-transaction ' .     // No bloquea las tablas
+                '--routines ' .               // Incluye procedimientos almacenados
+                '--triggers ' .              // Incluye triggers
+                '--events ' .                // Incluye eventos
+                '--quick ' .                 // No buffer en memoria
+                '--opt ' .                  // Optimizaciones
+                '--max_allowed_packet=1024M ' . // Paquetes grandes
+                '--net_buffer_length=16384 ' .   // Buffer de red
+                '--default-character-set=utf8mb4 ' .
+                '%s > "%s" 2>&1',
+                $dbHost,
+                $dbPort,
+                $dbUser,
+                $dbPass,
+                $dbName,
+                $tempFilePath
+            );
+            
+            // Si es backup diferencial/incremental, intentar filtrar
+            if ($sinceDate) {
+                Log::info('⚠️ Backup diferencial/incremental con mysqldump requiere configuración manual. Creando completo temporalmente.');
+                // Por ahora, hacer backup completo
+            }
+            
+            Log::info('🚀 Ejecutando mysqldump...', ['command' => str_replace($dbPass, '******', $command)]);
+            
+            // Ejecutar mysqldump
+            $output = shell_exec($command);
+            
+            // Verificar si el archivo se creó y tiene contenido
+            if (!file_exists($tempFilePath) || filesize($tempFilePath) == 0) {
+                // Intentar sin password entre comillas
+                $command = sprintf(
+                    '"C:\\xampp\\mysql\\bin\\mysqldump.exe" --host=%s --port=%s --user=%s --password=%s --single-transaction --routines --triggers --events --quick --opt %s > "%s" 2>&1',
+                    $dbHost, $dbPort, $dbUser, $dbPass, $dbName, $tempFilePath
+                );
+                $output = shell_exec($command);
+                
+                if (!file_exists($tempFilePath) || filesize($tempFilePath) == 0) {
+                    throw new \Exception('Error al crear backup con mysqldump. Verifica las credenciales.');
+                }
+            }
+            
+            $finalFilePath = $tempFilePath;
+            
+            // Obtener listado de tablas para el registro
             $tables = $this->getTables();
             $backupRecord->tables_count = count($tables);
             $backupRecord->tables_list = $tables;
             $backupRecord->save();
             
-            // Crear contenido del backup
-            $backupContent = $this->generateBackupContent($tables, $sinceDate);
-            
-            // Guardar archivo
-            $filePath = $this->backupPath . '/' . $filename;
-            file_put_contents($filePath, $backupContent);
-            
             // Comprimir si está habilitado
             if (config('backup.compress', true)) {
-                $compressedPath = $this->compressFile($filePath);
+                $compressedPath = $this->compressFile($tempFilePath);
                 if ($compressedPath) {
-                    // Eliminar el archivo sin comprimir
-                    unlink($filePath);
+                    unlink($tempFilePath);
+                    $finalFilePath = $compressedPath;
                     $backupRecord->filename = basename($compressedPath);
-                    $backupRecord->path = $compressedPath;
+                    $backupRecord->save();
                 }
             }
             
-            // Actualizar información del backup
-            $sizeMB = filesize($backupRecord->path) / 1024 / 1024;
+            // =================================================================
+            // MANEJO DE DESTINO (LOCAL O USB)
+            // =================================================================
+            if ($storageDevice === 'usb' && $usbDriveLetter) {
+                // Verificar espacio en USB
+                $fileSize = filesize($finalFilePath);
+                if (!$this->usbManager->hasEnoughSpace($usbDriveLetter, $fileSize)) {
+                    throw new \Exception('No hay suficiente espacio en el USB');
+                }
+                
+                // Copiar a USB
+                $copied = $this->usbManager->copyToUSB(
+                    $finalFilePath, 
+                    $usbDriveLetter, 
+                    $backupRecord->filename
+                );
+                
+                if (!$copied) {
+                    throw new \Exception('No se pudo copiar el backup al dispositivo USB');
+                }
+                
+                // Eliminar archivo temporal local
+                if (file_exists($finalFilePath)) {
+                    unlink($finalFilePath);
+                }
+                
+                $backupRecord->path = $usbDriveLetter . '\\backups\\' . $backupRecord->filename;
+                
+            } else {
+                $backupRecord->path = $finalFilePath;
+            }
+            
+            // =================================================================
+            // ACTUALIZAR REGISTRO
+            // =================================================================
+            $sizeBytes = $this->getFileSize($backupRecord);
+            $sizeMB = $sizeBytes / 1024 / 1024;
             $backupRecord->size_mb = round($sizeMB, 2);
             $backupRecord->status = 'completed';
             
-            // Establecer fecha de expiración según el tipo
             $retentionDays = $this->getRetentionDays($type);
             if ($retentionDays > 0) {
                 $backupRecord->expires_at = now()->addDays($retentionDays);
@@ -134,19 +247,28 @@ class BackupService
             // Actualizar última fecha de backup
             $this->updateLastBackupDate($type);
             
-            // Limpiar backups expirados
-            $this->cleanupExpiredBackups();
+            // Limpiar backups expirados (solo locales)
+            if ($storageDevice === 'local') {
+                $this->cleanupExpiredBackups();
+            }
+            
+            Log::info('✅ Backup creado exitosamente', [
+                'type' => $type,
+                'size' => $backupRecord->size_mb . ' MB',
+                'destination' => $storageDevice . ($usbDrive ? " ({$usbDrive})" : '')
+            ]);
             
             return [
                 'success' => true,
-                'message' => "Backup {$type} creado exitosamente",
+                'message' => "Backup {$type} creado exitosamente" . 
+                            ($usbDrive ? " en dispositivo USB {$usbDrive}" : ""),
                 'backup' => $backupRecord
             ];
             
         } catch (Exception $e) {
-            Log::error('Error creating backup: ' . $e->getMessage(), [
+            Log::error('❌ Error creating backup: ' . $e->getMessage(), [
                 'type' => $type,
-                'error' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString()
             ]);
             
             if (isset($backupRecord)) {
@@ -158,7 +280,7 @@ class BackupService
             
             return [
                 'success' => false,
-                'message' => "Error creating backup: " . $e->getMessage()
+                'message' => "Error: " . $e->getMessage()
             ];
         }
     }
@@ -173,8 +295,6 @@ class BackupService
         
         foreach ($result as $row) {
             $tableName = $row->{'Tables_in_' . $this->databaseName};
-            
-            // Excluir tablas de sistema si es necesario
             if (!in_array($tableName, ['migrations', 'failed_jobs', 'sessions'])) {
                 $tables[] = $tableName;
             }
@@ -184,87 +304,12 @@ class BackupService
     }
     
     /**
-     * Generar contenido del backup
+     * Generar contenido del backup (SOLO PARA COMPATIBILIDAD)
      */
     private function generateBackupContent(array $tables, ?Carbon $sinceDate = null): string
     {
-        $output = '';
-        
-        // Cabecera del backup
-        $output .= "-- Backup generado el: " . now()->toDateTimeString() . "\n";
-        $output .= "-- Tipo: " . ($sinceDate ? 'Diferencial/Incremental' : 'Completo') . "\n";
-        $output .= "-- Base de datos: " . $this->databaseName . "\n";
-        $output .= "-- ==========================================\n\n";
-        
-        // Desactivar checks
-        $output .= "SET FOREIGN_KEY_CHECKS=0;\n";
-        $output .= "SET SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\n";
-        $output .= "SET AUTOCOMMIT=0;\n\n";
-        
-        // Procesar cada tabla
-        foreach ($tables as $table) {
-            // Crear estructura de la tabla
-            $output .= "--\n-- Estructura de tabla: `{$table}`\n--\n";
-            
-            $createTable = DB::selectOne("SHOW CREATE TABLE `{$table}`");
-            $output .= "DROP TABLE IF EXISTS `{$table}`;\n";
-            $output .= $createTable->{'Create Table'} . ";\n\n";
-            
-            // Obtener datos de la tabla
-            $query = DB::table($table);
-            
-            // Para backups diferenciales/incrementales, filtrar por fecha
-            if ($sinceDate) {
-                // Buscar columnas de timestamp para filtrar
-                $columns = $this->getTableColumns($table);
-                $dateColumns = array_filter($columns, function($column) {
-                    return in_array($column, ['created_at', 'updated_at', 'fecha', 'fecha_creacion']);
-                });
-                
-                if (!empty($dateColumns)) {
-                    $query->where(function($q) use ($dateColumns, $sinceDate) {
-                        foreach ($dateColumns as $column) {
-                            $q->orWhere($column, '>=', $sinceDate);
-                        }
-                    });
-                }
-            }
-            
-            $data = $query->get();
-            
-            if ($data->count() > 0) {
-                $output .= "--\n-- Volcado de datos para la tabla `{$table}`\n--\n";
-                
-                // Obtener nombres de columnas
-                $firstRow = $data->first();
-                $columns = array_keys((array)$firstRow);
-                $columnList = '`' . implode('`, `', $columns) . '`';
-                
-                foreach ($data as $row) {
-                    $values = [];
-                    foreach ($columns as $column) {
-                        $value = $row->$column;
-                        
-                        if ($value === null) {
-                            $values[] = 'NULL';
-                        } elseif (is_numeric($value)) {
-                            $values[] = $value;
-                        } else {
-                            $values[] = "'" . addslashes($value) . "'";
-                        }
-                    }
-                    
-                    $output .= "INSERT INTO `{$table}` ({$columnList}) VALUES (" . implode(', ', $values) . ");\n";
-                }
-                $output .= "\n";
-            }
-        }
-        
-        // Reactivar checks
-        $output .= "\nSET FOREIGN_KEY_CHECKS=1;\n";
-        $output .= "COMMIT;\n";
-        
-        return $output;
+        // Este método ya no se usa, se mantiene por compatibilidad
+        return "-- Backup generado con mysqldump";
     }
     
     /**
@@ -293,10 +338,15 @@ class BackupService
         
         $compressedPath = $filePath . '.gz';
         
+        // Usar gzopen para archivos grandes
         $fp = gzopen($compressedPath, 'w9');
         if ($fp) {
-            $content = file_get_contents($filePath);
-            gzwrite($fp, $content);
+            $handle = fopen($filePath, 'rb');
+            while (!feof($handle)) {
+                $chunk = fread($handle, 8192);
+                gzwrite($fp, $chunk);
+            }
+            fclose($handle);
             gzclose($fp);
             return $compressedPath;
         }
@@ -368,31 +418,43 @@ class BackupService
     public function restoreBackup(Backup $backup): array
     {
         try {
-            // Verificar que el archivo existe
             if (!$backup->fileExists()) {
                 throw new Exception("El archivo de backup no existe");
             }
             
-            // Actualizar estado
             $backup->update(['status' => 'restoring']);
             
-            // Leer contenido del archivo
-            $content = $this->readBackupFile($backup);
+            // Usar mysqlimport para restaurar
+            $path = $backup->getFullPath();
             
-            if (!$content) {
-                throw new Exception("No se pudo leer el archivo de backup");
+            // Descomprimir si es necesario
+            if (pathinfo($path, PATHINFO_EXTENSION) === 'gz') {
+                $content = gzdecode(file_get_contents($path));
+                $tempPath = storage_path('app/temp/' . $backup->filename . '.sql');
+                file_put_contents($tempPath, $content);
+                $path = $tempPath;
             }
             
-            // Desactivar temporalmente las restricciones de clave foránea
-            DB::statement('SET FOREIGN_KEY_CHECKS=0');
+            // Obtener credenciales
+            $dbHost = env('DB_HOST', '127.0.0.1');
+            $dbPort = env('DB_PORT', '3306');
+            $dbName = env('DB_DATABASE');
+            $dbUser = env('DB_USERNAME');
+            $dbPass = env('DB_PASSWORD');
             
-            // Ejecutar las consultas SQL
-            $this->executeSqlQueries($content);
+            // Comando mysql para restaurar
+            $command = sprintf(
+                '"C:\\xampp\\mysql\\bin\\mysql.exe" --host=%s --port=%s --user=%s --password=%s %s < "%s" 2>&1',
+                $dbHost, $dbPort, $dbUser, $dbPass, $dbName, $path
+            );
             
-            // Reactivar las restricciones
-            DB::statement('SET FOREIGN_KEY_CHECKS=1');
+            shell_exec($command);
             
-            // Actualizar estado
+            // Limpiar archivo temporal
+            if (isset($tempPath) && file_exists($tempPath)) {
+                unlink($tempPath);
+            }
+            
             $backup->update(['status' => 'completed']);
             
             return [
@@ -416,14 +478,13 @@ class BackupService
     }
     
     /**
-     * Leer archivo de backup
+     * Leer archivo de backup (DEPRECATED)
      */
     private function readBackupFile(Backup $backup): string
     {
         $path = $backup->getFullPath();
         
         if (pathinfo($path, PATHINFO_EXTENSION) === 'gz') {
-            // Descomprimir archivo .gz
             return gzdecode(file_get_contents($path));
         }
         
@@ -431,27 +492,147 @@ class BackupService
     }
     
     /**
-     * Ejecutar consultas SQL
+     * Ejecutar consultas SQL (DEPRECATED)
      */
     private function executeSqlQueries(string $sql): void
     {
-        // Dividir el SQL en consultas individuales
-        $queries = array_filter(
-            explode(';', $sql),
-            function($query) {
-                return trim($query) !== '';
-            }
-        );
+        // Este método ya no se usa, se mantiene por compatibilidad
+    }
+
+    /**
+     * Métodos específicos para USB
+     */
+    public function createCompleteBackupToUSB(string $driveLetter): array
+    {
+        return $this->createBackup('complete', null, $driveLetter);
+    }
+    
+    public function createDifferentialBackupToUSB(string $driveLetter): array
+    {
+        $lastComplete = Backup::where('type', 'complete')
+            ->where('status', 'completed')
+            ->latest('backup_date')
+            ->first();
+            
+        if (!$lastComplete) {
+            return $this->createCompleteBackupToUSB($driveLetter);
+        }
         
-        foreach ($queries as $query) {
-            if (trim($query) !== '') {
-                try {
-                    DB::statement($query);
-                } catch (Exception $e) {
-                    // Continuar con la siguiente consulta
-                    Log::warning('Query failed during restore: ' . $e->getMessage());
-                }
+        return $this->createBackup('differential', $lastComplete->backup_date, $driveLetter);
+    }
+    
+    public function createIncrementalBackupToUSB(string $driveLetter): array
+    {
+        $lastBackup = Backup::whereIn('type', ['complete', 'differential', 'incremental'])
+            ->where('status', 'completed')
+            ->latest('backup_date')
+            ->first();
+            
+        return $this->createBackup('incremental', $lastBackup ? $lastBackup->backup_date : null, $driveLetter);
+    }
+    
+    /**
+     * Obtener tamaño de archivo según dispositivo
+     */
+    private function getFileSize(Backup $backup): int
+    {
+        if ($backup->storage_device === 'usb' && $backup->usb_drive_letter) {
+            $usbPath = $backup->usb_drive_letter . '\\backups\\' . $backup->filename;
+            return file_exists($usbPath) ? filesize($usbPath) : 0;
+        }
+        
+        return Storage::disk('backups')->exists($backup->filename) 
+            ? Storage::disk('backups')->size($backup->filename) 
+            : 0;
+    }
+    
+    /**
+     * Restaurar desde USB
+     */
+    public function restoreBackupFromUSB(Backup $backup): array
+    {
+        if ($backup->storage_device !== 'usb') {
+            throw new \Exception('Este backup no está almacenado en USB');
+        }
+        
+        $usbPath = $backup->usb_drive_letter . '\\backups\\' . $backup->filename;
+        
+        if (!file_exists($usbPath)) {
+            throw new \Exception('El archivo no existe en el dispositivo USB');
+        }
+        
+        $tempPath = storage_path('app/temp/' . $backup->filename);
+        if (!is_dir(dirname($tempPath))) {
+            mkdir(dirname($tempPath), 0755, true);
+        }
+        
+        if (!copy($usbPath, $tempPath)) {
+            throw new \Exception('No se pudo copiar el archivo desde USB');
+        }
+        
+        try {
+            return $this->restoreFromFile($backup, $tempPath);
+        } finally {
+            if (file_exists($tempPath)) {
+                unlink($tempPath);
             }
+        }
+    }
+
+    /**
+     * Método auxiliar para restaurar desde archivo
+     */
+    private function restoreFromFile(Backup $backup, string $filePath): array
+    {
+        try {
+            $backup->update(['status' => 'restoring']);
+            
+            // Usar mysqlimport para restaurar
+            $path = $filePath;
+            
+            if (pathinfo($path, PATHINFO_EXTENSION) === 'gz') {
+                $content = gzdecode(file_get_contents($path));
+                $tempPath = storage_path('app/temp/' . $backup->filename . '.sql');
+                file_put_contents($tempPath, $content);
+                $path = $tempPath;
+            }
+            
+            $dbHost = env('DB_HOST', '127.0.0.1');
+            $dbPort = env('DB_PORT', '3306');
+            $dbName = env('DB_DATABASE');
+            $dbUser = env('DB_USERNAME');
+            $dbPass = env('DB_PASSWORD');
+            
+            $command = sprintf(
+                '"C:\\xampp\\mysql\\bin\\mysql.exe" --host=%s --port=%s --user=%s --password=%s %s < "%s" 2>&1',
+                $dbHost, $dbPort, $dbUser, $dbPass, $dbName, $path
+            );
+            
+            shell_exec($command);
+            
+            if (isset($tempPath) && file_exists($tempPath)) {
+                unlink($tempPath);
+            }
+            
+            $backup->update(['status' => 'completed']);
+            
+            return [
+                'success' => true,
+                'message' => 'Backup restaurado exitosamente desde USB'
+            ];
+            
+        } catch (Exception $e) {
+            Log::error('Error restoring backup from USB: ' . $e->getMessage());
+            
+            $backup->update([
+                'status' => 'failed',
+                'error_message' => $e->getMessage()
+            ]);
+            
+            return [
+                'success' => false,
+                'message' => 'Error al restaurar backup desde USB: ' . $e->getMessage()
+            ];
         }
     }
 }
