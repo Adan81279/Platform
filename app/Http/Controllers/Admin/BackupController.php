@@ -19,7 +19,7 @@ class BackupController extends Controller
     public function __construct(BackupService $backupService, USBManager $usbManager) // ¡AÑADIR USBManager!
     {
         $this->middleware('auth');
-        
+
         // Verificar que el usuario sea administrador (tipo_usuario = 1)
         $this->middleware(function ($request, $next) {
             if (Auth::user()->tipo_usuario != 1) {
@@ -52,7 +52,7 @@ class BackupController extends Controller
         // Ordenar
         $query->orderBy('backup_date', 'desc');
 
-        $backups = $query->paginate(20);
+        $backups = $query->paginate(6);
 
         // Estadísticas
         $stats = [
@@ -101,7 +101,7 @@ class BackupController extends Controller
                 $diskFree = disk_free_space($backupPath);
                 $diskTotal = disk_total_space($backupPath);
                 $diskUsed = $diskTotal - $diskFree;
-                
+
                 $stats['disk_percent'] = $diskTotal > 0 ? round(($diskUsed / $diskTotal) * 100, 1) : 0;
                 $stats['disk_free'] = $this->formatBytes($diskFree);
                 $stats['disk_used'] = $this->formatBytes($diskUsed);
@@ -111,7 +111,6 @@ class BackupController extends Controller
                 'success' => true,
                 'stats' => $stats
             ]);
-
         } catch (\Exception $e) {
             \Log::error('Error en stats(): ' . $e->getMessage());
             return response()->json([
@@ -161,12 +160,11 @@ class BackupController extends Controller
 
             return response()->json([
                 'success' => true,
-                'last_complete' => $lastComplete ? $lastComplete->backup_date->format('d/m/Y H:i') : 'Nunca',
-                'last_differential' => $lastDifferential ? $lastDifferential->backup_date->format('d/m/Y H:i') : 'Nunca',
-                'last_incremental' => $lastIncremental ? $lastIncremental->backup_date->format('d/m/Y H:i') : 'Nunca',
-                'last_cleanup' => $lastCleanup ? $lastCleanup->updated_at->format('d/m/Y H:i') : 'Nunca',
+                'last_complete' => $lastComplete ? $lastComplete->backup_date->timezone('America/Mexico_City')->format('d/m/Y H:i') : 'Nunca',
+                'last_differential' => $lastDifferential ? $lastDifferential->backup_date->timezone('America/Mexico_City')->format('d/m/Y H:i') : 'Nunca',
+                'last_incremental' => $lastIncremental ? $lastIncremental->backup_date->timezone('America/Mexico_City')->format('d/m/Y H:i') : 'Nunca',
+                'last_cleanup' => $lastCleanup ? $lastCleanup->updated_at->timezone('America/Mexico_City')->format('d/m/Y H:i') : 'Nunca',
             ]);
-
         } catch (\Exception $e) {
             \Log::error('Error en lastRuns(): ' . $e->getMessage());
             return response()->json([
@@ -186,15 +184,15 @@ class BackupController extends Controller
     private function formatBytes($bytes, $precision = 2)
     {
         if ($bytes <= 0) return '0 B';
-        
+
         $units = ['B', 'KB', 'MB', 'GB', 'TB'];
-        
+
         $bytes = max($bytes, 0);
         $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
         $pow = min($pow, count($units) - 1);
-        
+
         $bytes /= pow(1024, $pow);
-        
+
         return round($bytes, $precision) . ' ' . $units[$pow];
     }
 
@@ -209,30 +207,61 @@ class BackupController extends Controller
      */
     public function create(Request $request)
     {
-        $request->validate([
-            'type' => 'required|in:complete,differential,incremental'
-        ]);
+        try {
+            $request->validate([
+                'type' => 'required|in:complete,differential,incremental'
+            ]);
 
-        $type = $request->type;
+            $type = $request->type;
 
-        switch ($type) {
-            case 'complete':
-                $result = $this->backupService->createCompleteBackup();
-                break;
-            case 'differential':
-                $result = $this->backupService->createDifferentialBackup();
-                break;
-            case 'incremental':
-                $result = $this->backupService->createIncrementalBackup();
-                break;
-        }
+            switch ($type) {
+                case 'complete':
+                    $result = $this->backupService->createCompleteBackup();
+                    break;
+                case 'differential':
+                    $result = $this->backupService->createDifferentialBackup();
+                    break;
+                case 'incremental':
+                    $result = $this->backupService->createIncrementalBackup();
+                    break;
+            }
 
-        if ($result['success']) {
-            return redirect()->route('admin.backups.index')
-                ->with('success', $result['message']);
-        } else {
-            return redirect()->route('admin.backups.index')
-                ->with('error', $result['message']);
+            if ($result['success']) {
+                // Obtener el backup recién creado
+                $backup = Backup::latest('id')->first();
+
+                return response()->json([
+                    'success' => true,
+                    'message' => $result['message'],
+                    'backup' => [
+                        'id' => $backup->id,
+                        'filename' => $backup->filename,
+                        'size' => $backup->formatted_size,
+                        'size_mb' => $backup->size_mb,
+                        'type' => $backup->type,
+                        'formatted_type' => $backup->formatted_type,
+                        'backup_date' => $backup->backup_date->timezone('America/Mexico_City')->format('d/m/Y H:i'),
+                        'expires_at' => $backup->expires_at ? $backup->expires_at->timezone('America/Mexico_City')->format('d/m/Y H:i') : null,
+                        'status' => $backup->status,
+                        'tables_count' => $backup->tables_count,
+                        'is_compressed' => $backup->is_compressed,
+                        'is_expired' => $backup->isExpired(),
+                        'file_exists' => $backup->fileExists(),
+                        'storage_device' => $backup->storage_device
+                    ]
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message']
+                ], 400);
+            }
+        } catch (\Exception $e) {
+            \Log::error('Error al crear backup: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al crear el backup: ' . $e->getMessage()
+            ], 500);
         }
     }
 
@@ -293,17 +322,34 @@ class BackupController extends Controller
     public function destroy(Backup $backup)
     {
         try {
-            if ($backup->deleteFile()) {
-                $backup->delete();
-                return redirect()->route('admin.backups.index')
-                    ->with('success', 'Backup eliminado correctamente');
+            $filename = $backup->filename;
+
+            // Intentar eliminar el archivo físico
+            $fileDeleted = $backup->deleteFile();
+
+            // Eliminar el registro de la base de datos
+            $backup->delete();
+
+            if ($fileDeleted) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Backup eliminado correctamente',
+                    'filename' => $filename
+                ]);
             } else {
-                return redirect()->route('admin.backups.index')
-                    ->with('error', 'No se pudo eliminar el archivo de backup');
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Registro eliminado (el archivo físico no se encontró)',
+                    'filename' => $filename,
+                    'warning' => 'El archivo físico no existía o no se pudo eliminar'
+                ]);
             }
         } catch (\Exception $e) {
-            return redirect()->route('admin.backups.index')
-                ->with('error', 'Error al eliminar backup: ' . $e->getMessage());
+            \Log::error('Error al eliminar backup: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al eliminar backup: ' . $e->getMessage()
+            ], 500);
         }
     }
 
@@ -322,15 +368,15 @@ class BackupController extends Controller
                 'database' => $backup->database_name,
                 'tables_count' => $backup->tables_count,
                 'tables_list' => $backup->tables_list,
-                'backup_date' => $backup->backup_date->format('d/m/Y H:i:s'),
-                'expires_at' => $backup->expires_at ? $backup->expires_at->format('d/m/Y H:i:s') : 'No expira',
+                'backup_date' => $backup->backup_date->timezone('America/Mexico_City')->format('d/m/Y H:i:s'),
+                'expires_at' => $backup->expires_at ? $backup->expires_at->timezone('America/Mexico_City')->format('d/m/Y H:i:s') : 'No expira',
                 'status' => $backup->status,
                 'is_expired' => $backup->isExpired(),
                 'file_exists' => $backup->fileExists(),
                 'storage_device' => $backup->storage_device,
                 'usb_drive_letter' => $backup->usb_drive_letter,
                 'usb_drive_name' => $backup->usb_drive_name,
-                'created_at' => $backup->created_at->format('d/m/Y H:i:s')
+                'created_at' => $backup->created_at->timezone('America/Mexico_City')->format('d/m/Y H:i:s')
             ]
         ]);
     }
@@ -559,4 +605,43 @@ class BackupController extends Controller
         if (str_contains($filename, 'incremental')) return 'incremental';
         return 'complete'; // Por defecto
     }
+
+    public function openFolder()
+    {
+        try {
+            // Obtener la ruta de backups desde la configuración
+            // Puedes ajustar esta ruta según donde guardes tus backups
+            $backupPath = storage_path('app/backups');
+
+            // Verificar si la carpeta existe, si no, crearla
+            if (!file_exists($backupPath)) {
+                mkdir($backupPath, 0755, true);
+            }
+
+            // Comando para abrir el explorador de archivos (Windows)
+            if (strtoupper(substr(PHP_OS, 0, 3)) === 'WIN') {
+                // Windows: usar explorer
+                $command = sprintf('explorer "%s"', $backupPath);
+                exec($command);
+            } else {
+                // Linux/Mac: usar xdg-open para abrir el gestor de archivos
+                $command = sprintf('xdg-open "%s"', $backupPath);
+                exec($command);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Carpeta de backups abierta en el explorador',
+                'path' => $backupPath
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error al abrir carpeta de backups: ' . $e->getMessage());
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al abrir la carpeta: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    
 }

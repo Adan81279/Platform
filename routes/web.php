@@ -73,15 +73,24 @@ Route::prefix('admin/backups')->name('admin.backups.')->group(function () {
     Route::middleware(['auth'])->group(function () {
         Route::get('/', [BackupController::class, 'index'])->name('index');
         Route::post('/create', [BackupController::class, 'create'])->name('create');
+        
+        // IMPORTANTE: Estas rutas deben ir ANTES de /{backup} para evitar conflictos
+        Route::get('/stats', [BackupController::class, 'stats'])->name('stats');
+        Route::get('/last-runs', [BackupController::class, 'lastRuns'])->name('last-runs');
+        Route::post('/cleanup-expired', [BackupController::class, 'cleanupExpired'])->name('cleanup-expired');
+        
+        // Rutas con parámetro {backup} van al final
         Route::get('/download/{backup}', [BackupController::class, 'download'])->name('download');
         Route::post('/restore/{backup}', [BackupController::class, 'restore'])->name('restore');
         Route::delete('/{backup}', [BackupController::class, 'destroy'])->name('destroy');
         Route::get('/{backup}', [BackupController::class, 'show'])->name('show');
-        Route::get('/stats', [BackupController::class, 'stats'])->name('stats');
-        Route::get('/last-runs', [BackupController::class, 'lastRuns'])->name('last-runs');
-        Route::post('/cleanup-expired', [BackupController::class, 'cleanupExpired'])->name('cleanup-expired');
     });
 });
+
+    // Abrir carpeta de backups en explorador
+Route::post('/admin/backups/open-folder', [App\Http\Controllers\Admin\BackupController::class, 'openFolder'])
+    ->name('admin.backups.open-folder')
+    ->middleware(['auth', 'verified']);
 
 /**
  * GESTIÓN DE USUARIOS

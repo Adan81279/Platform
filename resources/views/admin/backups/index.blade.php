@@ -34,30 +34,54 @@
             --stat-border: rgba(74, 144, 226, 0.2);
         }
 
+        /* ================================================== */
+        /* TARJETAS DE BACKUP MEJORADAS */
+        /* ================================================== */
         .backup-card {
-            background: var(--stat-card-bg);
-            border: 2px solid var(--stat-border);
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: none;
             border-radius: 15px;
-            box-shadow: 0 8px 32px rgba(74, 144, 226, 0.15);
-            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             overflow: hidden;
+            position: relative;
+        }
+
+        .backup-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4a90e2, #20c997, #ffc107);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .backup-card:hover::before {
+            opacity: 1;
         }
 
         .backup-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 48px rgba(74, 144, 226, 0.25);
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(74, 144, 226, 0.2);
         }
 
         .backup-header {
-            padding: 15px 20px;
-            border-bottom: 2px solid var(--stat-border);
+            padding: 18px 24px;
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.05), rgba(32, 201, 151, 0.05));
+            border-bottom: 1px solid rgba(74, 144, 226, 0.1);
         }
 
         .backup-badge {
-            padding: 5px 12px;
+            padding: 6px 14px;
             border-radius: 20px;
             font-weight: 600;
-            font-size: 0.85rem;
+            font-size: 0.8rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
 
         .badge-complete {
@@ -91,15 +115,24 @@
         }
 
         .backup-body {
-            padding: 20px;
+            padding: 24px;
+            background: white;
         }
 
         .backup-info-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid rgba(135, 206, 250, 0.2);
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            transition: background 0.2s ease;
+        }
+
+        .backup-info-item:hover {
+            background: rgba(74, 144, 226, 0.03);
+            padding-left: 8px;
+            padding-right: 8px;
+            border-radius: 8px;
         }
 
         .backup-info-item:last-child {
@@ -109,22 +142,87 @@
         .backup-info-label {
             font-weight: 600;
             color: #2c5f7d;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .backup-info-label i {
+            opacity: 0.6;
+            font-size: 0.85rem;
         }
 
         .backup-info-value {
             font-weight: 500;
             color: #4a90e2;
+            font-size: 0.9rem;
         }
 
         .backup-actions {
-            padding: 15px 20px;
-            border-top: 2px solid var(--stat-border);
-            background: rgba(135, 206, 250, 0.05);
+            padding: 18px 24px;
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.03), rgba(32, 201, 151, 0.03));
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
+            justify-content: center;
         }
 
+        .backup-actions .btn {
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-width: 1.5px;
+        }
+
+        .backup-actions .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ================================================== */
+        /* ESTILOS DE PAGINACIÓN */
+        /* ================================================== */
+        .pagination {
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .pagination .page-item .page-link {
+            border-radius: 10px !important;
+            margin: 0 2px;
+            border: none;
+            padding: 0.5rem 1rem;
+            color: #2c5f7d;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .pagination .page-item .page-link:hover {
+            background: linear-gradient(135deg, #4a90e2, #5dade2);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+
+        .pagination .page-item.active .page-link {
+            background: linear-gradient(135deg, #4a90e2, #5dade2);
+            color: white;
+            border: none;
+            box-shadow: 0 4px 10px rgba(74, 144, 226, 0.3);
+        }
+
+        .pagination .page-item.disabled .page-link {
+            background: #f8f9fa;
+            color: #6c757d;
+            opacity: 0.6;
+        }
+
+        /* ================================================== */
+        /* OTROS ESTILOS */
+        /* ================================================== */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -133,11 +231,17 @@
         }
 
         .stat-card {
-            background: var(--stat-card-bg);
-            border: 2px solid var(--stat-border);
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border: none;
             border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 8px 32px rgba(74, 144, 226, 0.1);
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(74, 144, 226, 0.15);
         }
 
         .stat-icon {
@@ -158,6 +262,7 @@
             color: #6c757d;
             text-transform: uppercase;
             letter-spacing: 1px;
+            font-weight: 600;
         }
 
         .disk-usage-bar {
@@ -186,66 +291,22 @@
             background: linear-gradient(90deg, #dc3545, #e25562);
         }
 
-        .filters-card {
-            background: var(--stat-card-bg);
-            border: 2px solid var(--stat-border);
-            border-radius: 15px;
-            padding: 20px;
-            margin-bottom: 30px;
-        }
-
-        .quick-actions {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-
-        .btn-backup {
-            min-width: 180px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 12px 20px;
-            font-weight: 600;
-            border-radius: 12px;
-            transition: all 0.3s ease;
-        }
-
-        .btn-backup-complete {
-            background: linear-gradient(135deg, var(--backup-complete), #5dade2);
-            color: white;
-            border: none;
-        }
-
-        .btn-backup-differential {
-            background: linear-gradient(135deg, var(--backup-differential), #3dd4ad);
-            color: white;
-            border: none;
-        }
-
-        .btn-backup-incremental {
-            background: linear-gradient(135deg, var(--backup-incremental), #ffd54f);
-            color: #212529;
-            border: none;
-        }
-
-        .btn-backup:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
-        }
-
         .no-backups {
             text-align: center;
-            padding: 50px 20px;
+            padding: 60px 20px;
             color: #6c757d;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
         }
 
         .no-backups-icon {
-            font-size: 4rem;
+            font-size: 5rem;
             margin-bottom: 20px;
-            opacity: 0.5;
+            opacity: 0.3;
+            background: linear-gradient(135deg, #4a90e2, #20c997);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .loading-spinner {
@@ -255,20 +316,27 @@
 
         .expired-notice {
             position: absolute;
-            top: 10px;
-            right: 10px;
-            background: var(--backup-expired);
+            top: 12px;
+            right: 12px;
+            background: linear-gradient(135deg, var(--backup-expired), #e25562);
             color: white;
-            padding: 3px 10px;
-            border-radius: 10px;
+            padding: 5px 12px;
+            border-radius: 20px;
             font-size: 0.75rem;
             font-weight: 600;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
         }
 
         .backup-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
             margin-top: 20px;
         }
 
@@ -279,14 +347,6 @@
 
             .stats-grid {
                 grid-template-columns: 1fr;
-            }
-
-            .quick-actions {
-                flex-direction: column;
-            }
-
-            .btn-backup {
-                width: 100%;
             }
         }
 
@@ -303,6 +363,22 @@
         .progress-thin {
             height: 6px;
             border-radius: 3px;
+        }
+
+        /* Animación de entrada para nuevos backups */
+        @keyframes slideInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .backup-card.new-entry {
+            animation: slideInUp 0.5s ease-out;
         }
     </style>
 @endsection
@@ -350,6 +426,7 @@
                     </small>
                 </div>
             </div>
+
 
             <div class="stat-card">
                 <div class="stat-icon text-success">
@@ -416,31 +493,70 @@
             </div>
         </div>
 
-        <!-- Acciones rápidas -->
-        <div class="quick-actions">
-            <button class="btn btn-primary" id="btnCreateComplete">
-                <i class="fas fa-database me-2"></i>Completo
-            </button>
-            <button class="btn btn-info" id="btnCreateDifferential">
-                <i class="fas fa-layer-group me-2"></i>Diferencial
-            </button>
-            <button class="btn btn-warning" id="btnCreateIncremental">
-                <i class="fas fa-history me-2"></i>Incremental
-            </button>
+        <!-- ================================================== -->
+        <!-- MINI VENTANA WIDGET - TIPOS DE BACKUP Y USB (CON BOTONES FUNCIONALES) -->
+        <!-- ================================================== -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0" style="border-radius: 15px; background: #f8f9fa;">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle bg-primary p-2 me-2"
+                                style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-database text-white" style="font-size: 0.8rem;"></i>
+                            </div>
+                            <h6 class="mb-0 fw-bold" style="color: #2c5f7d;">TIPOS DE RESPALDO</h6>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-primary btn-sm" id="btnCreateComplete" style="border-radius: 10px;">
+                                <i class="fas fa-database me-1"></i> Completo
+                            </button>
+                            <button class="btn btn-info btn-sm" id="btnCreateDifferential" style="border-radius: 10px;">
+                                <i class="fas fa-layer-group me-1"></i> Diferencial
+                            </button>
+                            <button class="btn btn-warning btn-sm" id="btnCreateIncremental" style="border-radius: 10px;">
+                                <i class="fas fa-history me-1"></i> Incremental
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-            <!-- Gestión USB -->
-            <button class="btn btn-outline-primary" id="btnDetectUSB">
-                <i class="fas fa-usb"></i> Detectar USB
-            </button>
-            <button class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#modalCreateUSBBackup">
-                <i class="fas fa-save"></i> Crear en USB
-            </button>
-            <button class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#modalSyncToUSB">
-                <i class="fas fa-sync-alt"></i> Sincronizar a USB
-            </button>
-            <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#modalImportFromUSB">
-                <i class="fas fa-file-import"></i> Importar desde USB
-            </button>
+            <div class="col-md-6">
+                <div class="card shadow-sm border-0" style="border-radius: 15px; background: #f8f9fa;">
+                    <div class="card-body p-3">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="rounded-circle bg-success p-2 me-2"
+                                style="width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-usb text-white" style="font-size: 0.8rem;"></i>
+                            </div>
+                            <h6 class="mb-0 fw-bold" style="color: #2c5f7d;">GESTIÓN USB</h6>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="btn btn-outline-secondary btn-sm" id="btnDetectUSB"
+                                style="border-radius: 10px;">
+                                <i class="fas fa-search me-1"></i> Detectar
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" data-bs-toggle="modal"
+                                data-bs-target="#modalCreateUSBBackup" style="border-radius: 10px;">
+                                <i class="fas fa-plus me-1"></i> Crear
+                            </button>
+                            <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal"
+                                data-bs-target="#modalSyncToUSB" style="border-radius: 10px;">
+                                <i class="fas fa-sync me-1"></i> Sincronizar
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm" data-bs-toggle="modal"
+                                data-bs-target="#modalImportFromUSB" style="border-radius: 10px;">
+                                <i class="fas fa-file-import me-1"></i> Importar
+                            </button>
+                            <button class="btn btn-outline-dark btn-sm" id="btnOpenBackupFolder"
+                                style="border-radius: 10px;">
+                                <i class="fas fa-folder-open me-1"></i> Abrir Carpeta
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- Modal para crear backup en USB -->
@@ -607,41 +723,51 @@
             </div>
         </div>
 
-        <!-- Filtros -->
-        <div class="filters-card">
-            <div class="row">
-                <div class="col-md-3">
-                    <label class="form-label">Tipo de Backup</label>
-                    <select class="form-select" id="filterType">
-                        <option value="all">Todos los tipos</option>
-                        <option value="complete">Completos</option>
-                        <option value="differential">Diferenciales</option>
-                        <option value="incremental">Incrementales</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Estado</label>
-                    <select class="form-select" id="filterStatus">
-                        <option value="all">Todos los estados</option>
-                        <option value="completed">Completados</option>
-                        <option value="pending">Pendientes</option>
-                        <option value="failed">Fallidos</option>
-                        <option value="restoring">Restaurando</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Ordenar por</label>
-                    <select class="form-select" id="filterSort">
-                        <option value="newest">Más recientes primero</option>
-                        <option value="oldest">Más antiguos primero</option>
-                        <option value="largest">Más grandes primero</option>
-                        <option value="smallest">Más pequeños primero</option>
-                    </select>
-                </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <button class="btn btn-outline-secondary w-100" id="btnApplyFilters">
-                        <i class="fas fa-filter me-1"></i> Aplicar Filtros
-                    </button>
+        <!-- ================================================== -->
+        <!-- FILTROS CON NUEVO DISEÑO -->
+        <!-- ================================================== -->
+        <div class="card shadow-sm border-0 mb-4" style="border-radius: 15px; background: #f8f9fa;">
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" style="color: #2c5f7d; font-size: 0.9rem;">
+                            <i class="fas fa-database me-1"></i> Tipo de Backup
+                        </label>
+                        <select class="form-select" id="filterType" style="border-radius: 10px; border: 1px solid #dee2e6;">
+                            <option value="all">Todos los tipos</option>
+                            <option value="complete">Completos</option>
+                            <option value="differential">Diferenciales</option>
+                            <option value="incremental">Incrementales</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" style="color: #2c5f7d; font-size: 0.9rem;">
+                            <i class="fas fa-check-circle me-1"></i> Estado
+                        </label>
+                        <select class="form-select" id="filterStatus" style="border-radius: 10px; border: 1px solid #dee2e6;">
+                            <option value="all">Todos los estados</option>
+                            <option value="completed">Completados</option>
+                            <option value="pending">Pendientes</option>
+                            <option value="failed">Fallidos</option>
+                            <option value="restoring">Restaurando</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold" style="color: #2c5f7d; font-size: 0.9rem;">
+                            <i class="fas fa-sort me-1"></i> Ordenar por
+                        </label>
+                        <select class="form-select" id="filterSort" style="border-radius: 10px; border: 1px solid #dee2e6;">
+                            <option value="newest">Más recientes primero</option>
+                            <option value="oldest">Más antiguos primero</option>
+                            <option value="largest">Más grandes primero</option>
+                            <option value="smallest">Más pequeños primero</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" id="btnApplyFilters" style="border-radius: 10px; padding: 0.6rem;">
+                            <i class="fas fa-filter me-2"></i> Aplicar Filtros
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -651,7 +777,7 @@
             @if ($backups->count() > 0)
                 <div class="backup-grid">
                     @foreach ($backups as $backup)
-                        <div class="backup-card">
+                        <div class="backup-card" data-backup-id="{{ $backup->id }}">
                             @if ($backup->isExpired())
                                 <div class="expired-notice">
                                     <i class="fas fa-exclamation-triangle"></i> Expirado
@@ -671,28 +797,34 @@
                                         @endif
                                     </div>
                                     <small class="text-muted">
-                                        {{ $backup->backup_date->format('d/m/Y H:i') }}
+                                        {{ $backup->backup_date->timezone('America/Mexico_City')->format('d/m/Y H:i') }}
                                     </small>
                                 </div>
                             </div>
 
                             <div class="backup-body">
                                 <div class="backup-info-item">
-                                    <span class="backup-info-label">Archivo:</span>
+                                    <span class="backup-info-label">
+                                        <i class="fas fa-file-alt"></i> Archivo:
+                                    </span>
                                     <span class="backup-info-value" title="{{ $backup->filename }}">
                                         {{ Str::limit($backup->filename, 20) }}
                                     </span>
                                 </div>
 
                                 <div class="backup-info-item">
-                                    <span class="backup-info-label">Tamaño:</span>
+                                    <span class="backup-info-label">
+                                        <i class="fas fa-hdd"></i> Tamaño:
+                                    </span>
                                     <span class="backup-info-value">
                                         {{ $backup->formatted_size }}
                                     </span>
                                 </div>
 
                                 <div class="backup-info-item">
-                                    <span class="backup-info-label">Estado:</span>
+                                    <span class="backup-info-label">
+                                        <i class="fas fa-info-circle"></i> Estado:
+                                    </span>
                                     <span class="backup-info-value">
                                         @if ($backup->status == 'completed')
                                             <i class="fas fa-check-circle text-success"></i> Completado
@@ -707,17 +839,21 @@
                                 </div>
 
                                 <div class="backup-info-item">
-                                    <span class="backup-info-label">Tablas:</span>
+                                    <span class="backup-info-label">
+                                        <i class="fas fa-table"></i> Tablas:
+                                    </span>
                                     <span class="backup-info-value">
                                         {{ $backup->tables_count }}
                                     </span>
                                 </div>
 
                                 <div class="backup-info-item">
-                                    <span class="backup-info-label">Expira:</span>
+                                    <span class="backup-info-label">
+                                        <i class="fas fa-calendar-times"></i> Expira:
+                                    </span>
                                     <span class="backup-info-value">
                                         @if ($backup->expires_at)
-                                            {{ $backup->expires_at->format('d/m/Y H:i') }}
+                                            {{ $backup->expires_at->timezone('America/Mexico_City')->format('d/m/Y H:i') }}
                                         @else
                                             <span class="text-muted">No expira</span>
                                         @endif
@@ -745,13 +881,6 @@
                                         data-id="{{ $backup->id }}" title="Descargar">
                                         <i class="fas fa-download"></i>
                                     </button>
-
-                                    @if ($backup->type == 'complete')
-                                        <button class="btn btn-sm btn-outline-warning btn-restore-backup"
-                                            data-id="{{ $backup->id }}" title="Restaurar">
-                                            <i class="fas fa-redo"></i>
-                                        </button>
-                                    @endif
                                 @endif
 
                                 <button class="btn btn-sm btn-outline-danger btn-delete-backup"
@@ -763,9 +892,9 @@
                     @endforeach
                 </div>
 
-                <!-- Paginación -->
-                <div class="mt-4">
-                    {{ $backups->appends(request()->query())->links('pagination::bootstrap-5') }}
+                <!-- Paginación con estilo mejorado - MOSTRANDO 6 BACKUPS POR PÁGINA -->
+                <div class="mt-5 d-flex justify-content-center">
+                    {{ $backups->appends(request()->query())->onEachSide(1)->links('pagination::bootstrap-5') }}
                 </div>
             @else
                 <div class="no-backups">
@@ -862,74 +991,6 @@
         </div>
     </div>
 
-    <!-- Modal para confirmar restauración -->
-    <div class="modal fade" id="modalConfirmRestore" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
-                        Confirmar Restauración
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="alert alert-danger">
-                        <i class="fas fa-radiation"></i>
-                        <strong>¡ADVERTENCIA CRÍTICA!</strong>
-                        <p class="mt-2 mb-0">
-                            Al restaurar este backup, <strong>TODOS LOS DATOS ACTUALES SERÁN REEMPLAZADOS</strong>
-                            por los datos del backup. Esta acción no se puede deshacer.
-                        </p>
-                    </div>
-
-                    <div class="mb-3">
-                        <p><strong>Backup a restaurar:</strong></p>
-                        <ul class="list-group">
-                            <li class="list-group-item d-flex justify-content-between">
-                                <span>Archivo:</span>
-                                <span id="restoreFileName"></span>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between">
-                                <span>Tamaño:</span>
-                                <span id="restoreFileSize"></span>
-                            </li>
-                            <li class="list-group-item d-flex justify-content-between">
-                                <span>Fecha creación:</span>
-                                <span id="restoreFileDate"></span>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="restorePassword" class="form-label">
-                            <i class="fas fa-key"></i> Contraseña de administrador:
-                        </label>
-                        <div class="input-group">
-                            <input type="password" class="form-control" id="restorePassword"
-                                placeholder="Ingresa tu contraseña para confirmar" required>
-                            <button class="btn btn-outline-secondary" type="button" id="btnToggleRestorePassword">
-                                <i class="fas fa-eye"></i>
-                            </button>
-                        </div>
-                        <small class="text-muted">Se requiere la contraseña del usuario administrador actual</small>
-                    </div>
-
-                    <div id="restoreError" class="alert alert-danger d-none">
-                        <i class="fas fa-times-circle"></i>
-                        <span id="restoreErrorMessage"></span>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="button" class="btn btn-danger" id="btnConfirmRestore">
-                        <i class="fas fa-redo"></i> Confirmar Restauración
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Modal para confirmar eliminación -->
     <div class="modal fade" id="modalConfirmDelete" tabindex="-1">
         <div class="modal-dialog">
@@ -976,12 +1037,6 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="alert alert-info">
-                        <i class="fas fa-info-circle"></i>
-                        El sistema ejecutará automáticamente los backups según la siguiente programación.
-                        Asegúrate de que el Task Scheduler de Windows esté configurado correctamente.
-                    </div>
-
                     <div class="row">
                         <div class="col-md-6">
                             <div class="card mb-3">
@@ -1038,19 +1093,6 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="alert alert-warning">
-                        <h6><i class="fas fa-exclamation-triangle"></i> Configuración del Task Scheduler (Windows)</h6>
-                        <ol class="mb-0">
-                            <li>Crea un archivo <code>backup_scheduler.bat</code> con este contenido:<br>
-                                <code>@echo off<br>cd /d C:\xampp\htdocs\8vo\Platform<br>C:\xampp\php\php.exe artisan
-                                    schedule:run</code>
-                            </li>
-                            <li>Abre el "Programador de tareas" de Windows</li>
-                            <li>Crea una tarea básica que ejecute el archivo .bat cada minuto</li>
-                            <li>Configura para ejecutar con privilegios elevados</li>
-                        </ol>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -1284,14 +1326,19 @@
                     success: function(response) {
                         if (response.success) {
                             $('#modalCreateBackup').modal('hide');
+
+                            // Agregar el nuevo backup dinámicamente al grid
+                            addBackupToGrid(response.backup);
+
+                            // Actualizar estadísticas
+                            loadDiskStats();
+                            loadLastBackupRuns();
+
+                            // Mostrar notificación de éxito
                             showNotification('success',
                                 `<i class="fas fa-check-circle"></i> ${response.message}<br>
                                  <small>Archivo: ${response.backup.filename} (${response.backup.size})</small>`
                             );
-
-                            setTimeout(() => {
-                                window.location.reload();
-                            }, 1500);
                         } else {
                             showBackupError(response.message);
                         }
@@ -1308,6 +1355,137 @@
                 $('#btnConfirmCreate').prop('disabled', false);
                 $('#backupErrorMessage').text(message);
                 $('#backupError').removeClass('d-none');
+            }
+
+            /**
+             * Agregar un nuevo backup al grid dinámicamente
+             */
+            function addBackupToGrid(backup) {
+                // Si no existe el grid, crearlo
+                if ($('.backup-grid').length === 0) {
+                    $('#backupsContainer').html('<div class="backup-grid"></div>');
+                }
+
+                // Determinar clase de badge según el tipo
+                const badgeClass = backup.type === 'complete' ? 'badge-complete' :
+                    backup.type === 'differential' ? 'badge-differential' :
+                    'badge-incremental';
+
+                // Determinar ícono de estado
+                let statusIcon = '';
+                if (backup.status === 'completed') {
+                    statusIcon = '<i class="fas fa-check-circle text-success"></i> Completado';
+                } else if (backup.status === 'pending') {
+                    statusIcon = '<i class="fas fa-clock text-warning"></i> Pendiente';
+                } else if (backup.status === 'failed') {
+                    statusIcon = '<i class="fas fa-times-circle text-danger"></i> Fallido';
+                }
+
+                // Crear el HTML del card
+                const backupCard = `
+                    <div class="backup-card" data-backup-id="${backup.id}" style="animation: slideInUp 0.5s ease;">
+                        <div class="backup-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="backup-badge ${badgeClass}">
+                                        ${backup.formatted_type}
+                                    </span>
+                                </div>
+                                <small class="text-muted">
+                                    ${backup.backup_date}
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="backup-body">
+                            <div class="backup-info-item">
+                                <span class="backup-info-label">
+                                    <i class="fas fa-file-alt"></i> Archivo:
+                                </span>
+                                <span class="backup-info-value" title="${backup.filename}">
+                                    ${backup.filename.substring(0, 20)}${backup.filename.length > 20 ? '...' : ''}
+                                </span>
+                            </div>
+
+                            <div class="backup-info-item">
+                                <span class="backup-info-label">
+                                    <i class="fas fa-hdd"></i> Tamaño:
+                                </span>
+                                <span class="backup-info-value">
+                                    ${backup.size}
+                                </span>
+                            </div>
+
+                            <div class="backup-info-item">
+                                <span class="backup-info-label">
+                                    <i class="fas fa-info-circle"></i> Estado:
+                                </span>
+                                <span class="backup-info-value">
+                                    ${statusIcon}
+                                </span>
+                            </div>
+
+                            <div class="backup-info-item">
+                                <span class="backup-info-label">
+                                    <i class="fas fa-table"></i> Tablas:
+                                </span>
+                                <span class="backup-info-value">
+                                    ${backup.tables_count}
+                                </span>
+                            </div>
+
+                            <div class="backup-info-item">
+                                <span class="backup-info-label">
+                                    <i class="fas fa-calendar-times"></i> Expira:
+                                </span>
+                                <span class="backup-info-value">
+                                    ${backup.expires_at || '<span class="text-muted">No expira</span>'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="backup-actions">
+                            <button class="btn btn-sm btn-outline-info btn-view-backup" data-id="${backup.id}" title="Ver detalles">
+                                <i class="fas fa-eye"></i>
+                            </button>
+
+                            ${backup.status === 'completed' && backup.file_exists ? `
+                                            <button class="btn btn-sm btn-outline-success btn-download-backup" data-id="${backup.id}" title="Descargar">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                            ${backup.type === 'complete' ? `
+                                        <i class="fas fa-redo"></i>
+                                    </button>
+                                ` : ''}
+                                        ` : ''}
+
+                            <button class="btn btn-sm btn-outline-danger btn-delete-backup" data-id="${backup.id}" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                // Agregar el card al principio del grid (más reciente primero)
+                $('.backup-grid').prepend(backupCard);
+
+                // Agregar animación CSS si no existe
+                if (!$('#slideInUpAnimation').length) {
+                    $('head').append(`
+                        <style id="slideInUpAnimation">
+                            @keyframes slideInUp {
+                                from {
+                                    transform: translateY(50px);
+                                    opacity: 0;
+                                }
+                                to {
+                                    transform: translateY(0);
+                                    opacity: 1;
+                                }
+                            }
+                        </style>
+                    `);
+                }
             }
 
             /**
@@ -1443,10 +1621,8 @@
                                 <i class="fas fa-download"></i> Descargar
                             </button>
                             ${backup.type === 'complete' ? `
-                                    <button class="btn btn-warning" onclick="prepareRestoreBackup(${backup.id})" ${!backup.file_exists ? 'disabled' : ''}>
-                                        <i class="fas fa-redo"></i> Restaurar
-                                    </button>
-                                ` : ''}
+                                                <button class="btn btn-warning" onclick="prepareRestoreBackup(${backup.id})" ${!backup.file_exists ? 'disabled' : ''}>                                                </button>
+                                            ` : ''}
                             <button class="btn btn-danger" onclick="prepareDeleteBackup(${backup.id})">
                                 <i class="fas fa-trash"></i> Eliminar
                             </button>
@@ -1506,10 +1682,16 @@
                 const $btn = $(this);
                 $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Restaurando...');
 
-                $.post(`/admin/backups/restore/${currentBackupId}`, {
+                $.ajax({
+                    url: `/admin/backups/restore/${currentBackupId}`,
+                    type: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    data: {
                         password: password
-                    })
-                    .done(function(response) {
+                    },
+                    success: function(response) {
                         if (response.success) {
                             $('#modalConfirmRestore').modal('hide');
                             showNotification('success',
@@ -1526,14 +1708,15 @@
                             $btn.prop('disabled', false).html(
                                 '<i class="fas fa-redo"></i> Confirmar Restauración');
                         }
-                    })
-                    .fail(function(xhr) {
-                        const error = xhr.responseJSON?.message || 'Error al restaurar el backup';
+                    },
+                    error: function(xhr) {
+                        const error = xhr.responseJSON?.message ||
                         $('#restoreErrorMessage').text(error);
                         $('#restoreError').removeClass('d-none');
                         $btn.prop('disabled', false).html(
                             '<i class="fas fa-redo"></i> Confirmar Restauración');
-                    });
+                    }
+                });
             });
 
             window.prepareDeleteBackup = function(backupId) {
@@ -1560,26 +1743,57 @@
                 $.ajax({
                     url: `/admin/backups/${currentBackupId}`,
                     type: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
                     success: function(response) {
                         $('#modalConfirmDelete').modal('hide');
-                        showNotification('success',
-                            `<i class="fas fa-check-circle"></i> Backup eliminado exitosamente`
+
+                        if (response.success) {
+                            showNotification('success',
+                                `<i class="fas fa-check-circle"></i> Backup eliminado exitosamente`
                             );
 
-                        $(`.backup-card .btn-delete-backup[data-id="${currentBackupId}"]`)
-                            .closest('.backup-card')
-                            .fadeOut(300, function() {
-                                $(this).remove();
+                            // Remover el card del DOM con animación
+                            $(`.backup-card[data-backup-id="${currentBackupId}"]`).fadeOut(300,
+                                function() {
+                                    $(this).remove();
 
-                                if ($('.backup-card').length === 0) {
-                                    showNoBackupsMessage();
-                                }
-                            });
+                                    // Si no quedan backups, mostrar mensaje
+                                    if ($('.backup-card').length === 0) {
+                                        showNoBackupsMessage();
+                                    }
+                                });
+
+                            // Actualizar estadísticas
+                            loadDiskStats();
+                            loadLastBackupRuns();
+                        } else {
+                            showNotification('error', response.message ||
+                                'Error al eliminar el backup');
+                        }
                     },
                     error: function(xhr) {
-                        const error = xhr.responseJSON?.message ||
-                        'Error al eliminar el backup';
-                        showNotification('error', error);
+                        console.error('Error AJAX al eliminar:', xhr);
+
+                        let errorMsg = 'Error al eliminar el backup';
+
+                        // Manejar diferentes tipos de errores
+                        if (xhr.status === 419) {
+                            errorMsg =
+                                'Tu sesión ha expirado. Por favor, recarga la página e intenta de nuevo.';
+                        } else if (xhr.status === 403) {
+                            errorMsg = 'No tienes permisos para eliminar este backup.';
+                        } else if (xhr.status === 404) {
+                            errorMsg = 'El backup no existe o ya fue eliminado.';
+                        } else if (xhr.responseJSON?.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        } else if (xhr.statusText && xhr.statusText !== 'error') {
+                            errorMsg = 'Error: ' + xhr.statusText;
+                        }
+
+                        showNotification('error', errorMsg);
+                        $('#modalConfirmDelete').modal('hide');
                         $btn.prop('disabled', false).html(
                             '<i class="fas fa-trash"></i> Eliminar Permanentemente');
                     }
@@ -1609,7 +1823,7 @@
             $('#btnCleanupExpired').click(function() {
                 if (!confirm(
                         '¿Estás seguro de eliminar todos los backups expirados? Esta acción no se puede deshacer.'
-                        )) {
+                    )) {
                     return;
                 }
 
@@ -1849,7 +2063,7 @@
                     })
                     .always(function() {
                         $btn.prop('disabled', false).html(
-                        '<i class="fas fa-sync-alt"></i> Sincronizar');
+                            '<i class="fas fa-sync-alt"></i> Sincronizar');
                     });
             });
 
@@ -1897,14 +2111,14 @@
                             <td>${date}</td>
                             <td>
                                 ${file.is_backup ? `
-                                        <button class="btn btn-sm btn-success btn-import-from-usb" 
-                                                data-drive="${driveLetter}" 
-                                                data-file="${file.name}">
-                                            <i class="fas fa-file-import"></i> Importar
-                                        </button>
-                                    ` : `
-                                        <span class="text-muted">No es backup</span>
-                                    `}
+                                                    <button class="btn btn-sm btn-success btn-import-from-usb" 
+                                                            data-drive="${driveLetter}" 
+                                                            data-file="${file.name}">
+                                                        <i class="fas fa-file-import"></i> Importar
+                                                    </button>
+                                                ` : `
+                                                    <span class="text-muted">No es backup</span>
+                                                `}
                             </td>
                         </tr>
                     `;
@@ -1954,7 +2168,7 @@
                         $('#importErrorMessage').text(error);
                         $('#importError').removeClass('d-none');
                         $btn.prop('disabled', false).html(
-                        '<i class="fas fa-file-import"></i> Importar');
+                            '<i class="fas fa-file-import"></i> Importar');
                     });
             });
 
@@ -2038,6 +2252,38 @@
 
             // Inicializar el sistema
             initBackupSystem();
+
+            /**
+             * ================================================================
+             * ABRIR CARPETA DE BACKUPS EN EXPLORADOR
+             * ================================================================
+             */
+            $('#btnOpenBackupFolder').click(function() {
+                $.ajax({
+                    url: '{{ route('admin.backups.open-folder') }}',
+                    type: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            showNotification('success',
+                                `<i class="fas fa-folder-open"></i> ${response.message}`
+                            );
+                        } else {
+                            showNotification('error', response.message ||
+                                'Error al abrir la carpeta');
+                        }
+                    },
+                    error: function(xhr) {
+                        let errorMsg = 'Error al comunicarse con el servidor';
+                        if (xhr.responseJSON?.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        }
+                        showNotification('error', errorMsg);
+                    }
+                });
+            });
         });
     </script>
 @endsection
