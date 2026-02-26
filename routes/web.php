@@ -92,6 +92,9 @@ Route::post('/admin/backups/open-folder', [App\Http\Controllers\Admin\BackupCont
     ->name('admin.backups.open-folder')
     ->middleware(['auth', 'verified']);
 
+    Route::post('/restore/{backup}', [BackupController::class, 'restore'])
+    ->name('restore');
+
 /**
  * GESTIÓN DE USUARIOS
  */

@@ -292,27 +292,81 @@ class BackupController extends Controller
     /**
      * Restaurar backup
      */
-    public function restore(Backup $backup)
+    public function restore(Request $request, Backup $backup)
     {
-        // Verificar que sea un backup completo para restauración
-        if ($backup->type !== 'complete') {
-            return redirect()->route('admin.backups.index')
-                ->with('warning', 'Solo se pueden restaurar backups completos. Para restaurar desde diferenciales o incrementales, primero restaure el último backup completo.');
-        }
+        try {
+            // Validar que se proporcione la contraseña
+            $request->validate([
+                'password' => 'required'
+            ]);
 
-        // Si es backup en USB, usar el método específico
-        if ($backup->storage_device === 'usb') {
-            $result = $this->backupService->restoreBackupFromUSB($backup);
-        } else {
-            $result = $this->backupService->restoreBackup($backup);
-        }
+            // Verificar la contraseña del usuario actual
+            if (!\Hash::check($request->password, \Auth::user()->password)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Contraseña incorrecta. Por favor, verifica tu contraseña de administrador.'
+                ], 403);
+            }
 
-        if ($result['success']) {
-            return redirect()->route('admin.backups.index')
-                ->with('success', $result['message']);
-        } else {
-            return redirect()->route('admin.backups.index')
-                ->with('error', $result['message']);
+            // Verificar que sea un backup completo para restauración
+            if ($backup->type !== 'complete') {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Solo se pueden restaurar backups completos. Para restaurar desde diferenciales o incrementales, primero restaure el último backup completo.'
+                ], 400);
+            }
+
+            // Verificar que el archivo existe
+            if (!$backup->fileExists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'El archivo de backup no existe en el sistema.'
+                ], 404);
+            }
+
+            // Si es backup en USB, usar el método específico
+            if ($backup->storage_device === 'usb') {
+                $result = $this->backupService->restoreBackupFromUSB($backup);
+            } else {
+                $result = $this->backupService->restoreBackup($backup);
+            }
+
+            if ($result['success']) {
+                // Registrar la acción en el log
+                \Log::info('Backup restaurado', [
+                    'backup_id' => $backup->id,
+                    'filename' => $backup->filename,
+                    'restored_by' => \Auth::user()->nombre,
+                    'restored_at' => now()
+                ]);
+
+                return response()->json([
+                    'success' => true,
+                    'message' => $result['message'],
+                    'backup' => [
+                        'id' => $backup->id,
+                        'filename' => $backup->filename,
+                        'backup_date' => $backup->backup_date->timezone('America/Mexico_City')->format('d/m/Y H:i'),
+                    ]
+                ]);
+            } else {
+                return response()->json([
+                    'success' => false,
+                    'message' => $result['message']
+                ], 500);
+            }
+
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'La contraseña es requerida para confirmar la restauración.'
+            ], 422);
+        } catch (\Exception $e) {
+            \Log::error('Error en restore controller: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Error al restaurar el backup: ' . $e->getMessage()
+            ], 500);
         }
     }
 

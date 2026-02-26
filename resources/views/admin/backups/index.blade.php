@@ -881,6 +881,14 @@
                                         data-id="{{ $backup->id }}" title="Descargar">
                                         <i class="fas fa-download"></i>
                                     </button>
+                                    
+                                    {{-- BOTÓN DE RESTAURAR - SOLO PARA BACKUPS COMPLETOS --}}
+                                    @if ($backup->type == 'complete')
+                                        <button class="btn btn-sm btn-outline-warning btn-restore-backup"
+                                            data-id="{{ $backup->id }}" title="Restaurar base de datos">
+                                            <i class="fas fa-redo"></i>
+                                        </button>
+                                    @endif
                                 @endif
 
                                 <button class="btn btn-sm btn-outline-danger btn-delete-backup"
@@ -1019,6 +1027,172 @@
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="button" class="btn btn-danger" id="btnConfirmDelete">
                         <i class="fas fa-trash"></i> Eliminar Permanentemente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para confirmar restauración -->
+    <div class="modal fade" id="modalConfirmRestore" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Confirmar Restauración de Base de Datos
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- ADVERTENCIA CRÍTICA -->
+                    <div class="alert alert-danger" style="border-left: 5px solid #dc3545;">
+                        <div class="d-flex align-items-start">
+                            <i class="fas fa-radiation fa-3x text-danger me-3" style="animation: pulse 2s ease-in-out infinite;"></i>
+                            <div>
+                                <h5 class="alert-heading mb-2">
+                                    <i class="fas fa-exclamation-circle"></i> 
+                                    ¡ADVERTENCIA CRÍTICA!
+                                </h5>
+                                <p class="mb-2"><strong>Al restaurar este backup:</strong></p>
+                                <ul class="mb-2">
+                                    <li><strong>TODOS LOS DATOS ACTUALES SERÁN ELIMINADOS</strong></li>
+                                    <li>La base de datos completa será reemplazada</li>
+                                    <li>Los datos actuales se perderán permanentemente</li>
+                                    <li>Esta acción NO se puede deshacer</li>
+                                </ul>
+                                <p class="mb-0 text-danger">
+                                    <i class="fas fa-info-circle"></i> 
+                                    <strong>Recomendación:</strong> Crea un backup actual antes de restaurar
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INFORMACIÓN DEL BACKUP A RESTAURAR -->
+                    <div class="card border-primary mb-3">
+                        <div class="card-header bg-primary text-white">
+                            <i class="fas fa-database me-2"></i>
+                            Backup a Restaurar
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p class="mb-2">
+                                        <strong><i class="fas fa-file me-1"></i> Archivo:</strong><br>
+                                        <span id="restoreFileName" class="text-primary"></span>
+                                    </p>
+                                    <p class="mb-2">
+                                        <strong><i class="fas fa-hdd me-1"></i> Tamaño:</strong><br>
+                                        <span id="restoreFileSize"></span>
+                                    </p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p class="mb-2">
+                                        <strong><i class="fas fa-calendar me-1"></i> Fecha creación:</strong><br>
+                                        <span id="restoreFileDate"></span>
+                                    </p>
+                                    <p class="mb-2">
+                                        <strong><i class="fas fa-clock me-1"></i> Estado:</strong><br>
+                                        <span class="badge bg-success">Listo para restaurar</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VERIFICACIÓN DE CONTRASEÑA -->
+                    <div class="card border-warning mb-3">
+                        <div class="card-header bg-warning text-dark">
+                            <i class="fas fa-shield-alt me-2"></i>
+                            Verificación de Seguridad
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-3">
+                                <i class="fas fa-info-circle text-primary"></i>
+                                Para confirmar la restauración, ingresa tu contraseña de administrador:
+                            </p>
+                            <div class="mb-3">
+                                <label for="restorePassword" class="form-label fw-bold">
+                                    <i class="fas fa-key"></i> Contraseña de Administrador:
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-lock"></i>
+                                    </span>
+                                    <input type="password" class="form-control" id="restorePassword"
+                                        placeholder="Ingresa tu contraseña" required autocomplete="off">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnToggleRestorePassword">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i>
+                                    Se requiere la contraseña del usuario administrador actual
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CHECKLIST DE CONFIRMACIÓN -->
+                    <div class="card border-secondary">
+                        <div class="card-header bg-secondary text-white">
+                            <i class="fas fa-tasks me-2"></i>
+                            Lista de Verificación
+                        </div>
+                        <div class="card-body">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="confirmUnderstand">
+                                <label class="form-check-label" for="confirmUnderstand">
+                                    ✓ Entiendo que todos los datos actuales serán eliminados
+                                </label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="confirmBackup">
+                                <label class="form-check-label" for="confirmBackup">
+                                    ✓ He creado un backup de los datos actuales (o no lo necesito)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirmRestore">
+                                <label class="form-check-label" for="confirmRestore">
+                                    ✓ Estoy seguro de que quiero proceder con la restauración
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MENSAJES DE ERROR -->
+                    <div id="restoreError" class="alert alert-danger d-none mt-3">
+                        <i class="fas fa-times-circle"></i>
+                        <span id="restoreErrorMessage"></span>
+                    </div>
+
+                    <!-- PROGRESO DE RESTAURACIÓN -->
+                    <div id="restoreProgress" class="mt-3" style="display: none;">
+                        <div class="alert alert-warning">
+                            <i class="fas fa-sync-alt fa-spin me-2"></i>
+                            Restaurando base de datos, por favor espera...
+                            <div class="mt-2">
+                                <small>
+                                    <i class="fas fa-info-circle"></i>
+                                    Este proceso puede tardar varios minutos dependiendo del tamaño del backup.
+                                    <strong>No cierres esta ventana ni recargues la página.</strong>
+                                </small>
+                            </div>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-warning" 
+                                 style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times me-1"></i> Cancelar
+                    </button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmRestore" disabled>
+                        <i class="fas fa-redo me-1"></i> Confirmar Restauración
                     </button>
                 </div>
             </div>
@@ -1450,16 +1624,20 @@
                             </button>
 
                             ${backup.status === 'completed' && backup.file_exists ? `
-                                            <button class="btn btn-sm btn-outline-success btn-download-backup" data-id="${backup.id}" title="Descargar">
-                                                <i class="fas fa-download"></i>
-                                            </button>
-                                            ${backup.type === 'complete' ? `
+                                <button class="btn btn-sm btn-outline-success btn-download-backup" data-id="${backup.id}" title="Descargar">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                                ${backup.type === 'complete' ? `
+                                    <button class="btn btn-sm btn-outline-warning btn-restore-backup" data-id="${backup.id}" title="Restaurar">
                                         <i class="fas fa-redo"></i>
                                     </button>
                                 ` : ''}
-                                        ` : ''}
+                            ` : ''}
 
                             <button class="btn btn-sm btn-outline-danger btn-delete-backup" data-id="${backup.id}" title="Eliminar">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
                                 <i class="fas fa-trash"></i>
                             </button>
                         </div>
@@ -1644,11 +1822,28 @@
                 $.get(`/admin/backups/${backupId}`)
                     .done(function(response) {
                         if (response.success) {
+                            // Verificar que sea un backup completo
+                            if (response.backup.type !== 'Completo') {
+                                showNotification('warning', 
+                                    '<i class="fas fa-exclamation-triangle"></i> Solo se pueden restaurar backups completos.<br>' +
+                                    '<small>Los backups diferenciales e incrementales requieren su backup completo base.</small>'
+                                );
+                                return;
+                            }
+
                             $('#restoreFileName').text(response.backup.filename);
                             $('#restoreFileSize').text(response.backup.size);
                             $('#restoreFileDate').text(response.backup.backup_date);
                             $('#restorePassword').val('');
                             $('#restoreError').addClass('d-none');
+                            $('#restoreProgress').hide();
+                            
+                            // Resetear checkboxes
+                            $('#confirmUnderstand').prop('checked', false);
+                            $('#confirmBackup').prop('checked', false);
+                            $('#confirmRestore').prop('checked', false);
+                            $('#btnConfirmRestore').prop('disabled', true);
+                            
                             $('#modalConfirmRestore').modal('show');
                         }
                     })
@@ -1656,6 +1851,23 @@
                         showNotification('error', 'Error al cargar información del backup');
                     });
             };
+
+            // Habilitar botón de restauración solo si todos los checkboxes están marcados
+            $('#confirmUnderstand, #confirmBackup, #confirmRestore').change(function() {
+                const allChecked = $('#confirmUnderstand').is(':checked') && 
+                                 $('#confirmBackup').is(':checked') && 
+                                 $('#confirmRestore').is(':checked');
+                $('#btnConfirmRestore').prop('disabled', !allChecked);
+            });
+
+            // Limpiar modal al cerrar
+            $('#modalConfirmRestore').on('hidden.bs.modal', function() {
+                $('#restorePassword').val('');
+                $('#restoreError').addClass('d-none');
+                $('#restoreProgress').hide();
+                $('#confirmUnderstand, #confirmBackup, #confirmRestore').prop('checked', false);
+                $('#btnConfirmRestore').prop('disabled', true);
+            });
 
             $('#btnToggleRestorePassword').click(function() {
                 const passwordField = $('#restorePassword');
@@ -1673,14 +1885,23 @@
             $('#btnConfirmRestore').click(function() {
                 const password = $('#restorePassword').val();
 
+                // Validar contraseña
                 if (!password) {
-                    $('#restoreErrorMessage').text('La contraseña es requerida');
+                    $('#restoreErrorMessage').text('La contraseña es requerida para confirmar la restauración');
                     $('#restoreError').removeClass('d-none');
+                    $('#restorePassword').focus();
+                    return;
+                }
+
+                // Confirmación final
+                if (!confirm('¿Estás absolutamente seguro de restaurar este backup?\n\nTODOS los datos actuales serán eliminados permanentemente.')) {
                     return;
                 }
 
                 const $btn = $(this);
                 $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Restaurando...');
+                $('#restoreError').addClass('d-none');
+                $('#restoreProgress').show();
 
                 $.ajax({
                     url: `/admin/backups/restore/${currentBackupId}`,
@@ -1693,16 +1914,21 @@
                     },
                     success: function(response) {
                         if (response.success) {
+                            $('#restoreProgress').hide();
                             $('#modalConfirmRestore').modal('hide');
+                            
                             showNotification('success',
                                 `<i class="fas fa-check-circle"></i> ${response.message}<br>
-                                 <small>La base de datos ha sido restaurada exitosamente.</small>`
+                                 <small><i class="fas fa-database"></i> Backup: ${response.backup.filename}</small><br>
+                                 <small><i class="fas fa-calendar"></i> Fecha: ${response.backup.backup_date}</small><br>
+                                 <small class="text-warning"><i class="fas fa-sync-alt fa-spin"></i> La página se recargará en 3 segundos...</small>`
                             );
 
                             setTimeout(() => {
                                 window.location.reload();
                             }, 3000);
                         } else {
+                            $('#restoreProgress').hide();
                             $('#restoreErrorMessage').text(response.message);
                             $('#restoreError').removeClass('d-none');
                             $btn.prop('disabled', false).html(
@@ -1710,8 +1936,23 @@
                         }
                     },
                     error: function(xhr) {
-                        const error = xhr.responseJSON?.message ||
-                        $('#restoreErrorMessage').text(error);
+                        $('#restoreProgress').hide();
+                        
+                        let errorMsg = 'Error al restaurar el backup';
+                        
+                        if (xhr.status === 403) {
+                            errorMsg = 'Contraseña incorrecta. Verifica tu contraseña de administrador.';
+                        } else if (xhr.status === 404) {
+                            errorMsg = 'El archivo de backup no existe en el sistema.';
+                        } else if (xhr.status === 400) {
+                            errorMsg = xhr.responseJSON?.message || 'Tipo de backup no válido para restauración.';
+                        } else if (xhr.responseJSON?.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        } else if (xhr.statusText && xhr.statusText !== 'error') {
+                            errorMsg = 'Error: ' + xhr.statusText;
+                        }
+                        
+                        $('#restoreErrorMessage').text(errorMsg);
                         $('#restoreError').removeClass('d-none');
                         $btn.prop('disabled', false).html(
                             '<i class="fas fa-redo"></i> Confirmar Restauración');
